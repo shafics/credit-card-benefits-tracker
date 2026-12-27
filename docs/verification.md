@@ -24,7 +24,7 @@ Recruit five volunteers after release with consent and fictional examples only. 
 
 ## Deployment
 
-Deploy the static dist folder with the project rewrites. Only the exact /skills/cards path and its descendants on depthfirst.dev should point to this project. Verify both URL forms, worker, font, CSS, script, revision and demo. Check other skills before and after promotion. Roll back the dedicated project to the previous tested deployment or remove only its cards rewrite. Do not roll back unrelated site changes.
+Follow the [hosting guide](hosting.md) to deploy the assets, server function and private storage. Only the exact /skills/cards path and its descendants on depthfirst.dev should point to this project. Verify both URL forms, worker, font, CSS, script, revision and demo. Check other skills before and after promotion. Roll back the dedicated project to the previous tested deployment or remove only its cards rewrite. Do not roll back unrelated site changes.
 
 ## Suggested launch
 

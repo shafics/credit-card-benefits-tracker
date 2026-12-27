@@ -23,6 +23,10 @@ Run `node scripts/cards.cjs tools` for the ten supported tools and their example
 
 For a change to a booking, first check comparability, then show original cost less posted credit and replacement cost after cancellation fees, retained or reversed credits and any new credit. Show uncertainty when terms are unknown. For a return, separate the refund from any lost credit or bonus and the value of the merchandise. For a promotional balance, distinguish deferred interest from a true zero rate and label the modeled amount an illustration. Verify actual payment allocation with the issuer. Never state that a case, recovery, issuer request, calendar entry or account change has occurred because a scenario was calculated.
 
+## Optional online checks
+
+The CLI stays local. For live verification direct users to https://depthfirst.dev/skills/cards#verify and distinguish a program listing from transaction eligibility. For the SimpleFIN demonstration use https://depthfirst.dev/skills/cards#bank. Only the user should link a provider, save a cloud copy or authorize an import through the app. Never ask for their setup token, sync key or bank credentials. Imported transactions require classification. A positive amount may be a payment or merchant refund. Never infer recovery from direction alone.
+
 ## Respond
 
 For “Which credits should I check?” prioritize the next three actions requiring no new spending. For each give the verified amount, unconfirmed amount, deadline or missing dates, supporting evidence, issuer source and one action. A purchase is never proof of reimbursement. Resolve unclear row types and overlaps first. Never treat an expired allowance as money owed.

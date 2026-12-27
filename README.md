@@ -2,9 +2,34 @@
 
 **Could an $80 price drop cost you $220?** A fictional $600 prepaid stay received a $300 credit. The same room is now $520. If canceling reverses the old credit and the replacement earns nothing, you'd pay $520 instead of $300. If a fresh $300 credit applies, you'd pay $220 and save $80.
 
-[Try the calculator](https://depthfirst.dev/skills/cards) · [Explore a household](https://depthfirst.dev/skills/cards#demo) · [Download the offline app, CLI and agent skill](https://github.com/shafics/credit-card-benefits-tracker/releases/tag/v1.1.0)
+[Try the calculator](https://depthfirst.dev/skills/cards) · [Explore a household](https://depthfirst.dev/skills/cards#demo) · [Download the offline app, CLI and agent skill](https://github.com/shafics/credit-card-benefits-tracker/releases/tag/v1.2.0)
 
 ![CardGuard with an editable hotel price and credit comparison](docs/preview.png)
+
+## New in v1.2
+
+[Verify a merchant](https://depthfirst.dev/skills/cards#verify) · [Try the bank feed](https://depthfirst.dev/skills/cards#bank) · [Plans](https://depthfirst.dev/skills/cards#plans) · [Sync](https://depthfirst.dev/skills/cards#sync)
+
+| Feature | Free | Pro |
+| --- | --- | --- |
+| Wallet, CSV import, ten decision tools, saved cases and encrypted file backups | Included | Included |
+| Live Hilton Aspire property list and US Amex Gold dining partners | Included | Included |
+| Live SimpleFIN demo with fictional accounts | Included | Included |
+| Read-only SimpleFIN Bridge link and selected transaction import | — | Included |
+| Encrypted cloud snapshot across devices | — | Included |
+| After Pro ends | Download or delete your existing snapshot | — |
+
+Pro opens with a 30-day preview. The proposed annual price is $49. No checkout, automatic renewal or CardGuard charges. SimpleFIN is a separate provider and can have its own fee.
+
+1. In **Connect → Merchants**, choose the benefit, enter a property such as Conrad Orlando, and check the list. The dated link shows the source. Your search stays in your browser. Confirm the actual rate, location, billing channel and eligibility separately.
+2. In **Connect → Bank feed**, load the provider demo. To use personal data, exit any wallet example and add your destination card under **Wallet**.
+3. Open **Connect → Plans** and save the generated private sync key in your password manager. Activate Pro. This creates a record only. Anyone with the key can access the connection, so never paste it in chat or a support ticket. There is no key recovery.
+4. To connect a bank, authorize only the needed accounts at [SimpleFIN Bridge](https://bridge.simplefin.org/simplefin/create). Enter the one-time token only in **Bank feed** on the hosted site. Review consent and link. Fetch transactions, choose a source and destination and select rows. Only reviewed selections enter **Activity** as unclassified entries. Reconcile earlier CSV and manual activity before import.
+5. Use **Cloud sync → Save to cloud** to send an encrypted snapshot. On another device, unlock with your key under **Plans**, then **Load preview → Replace local wallet**. Back up any local changes first. An old tab cannot overwrite a newer snapshot. There is no background merge.
+6. Use **Bank feed → Disconnect** and revoke the external grant in SimpleFIN. **Cloud sync → Delete cloud data** deletes CardGuard's hosted record and link. **Privacy → Clear workspace** clears this tab.
+
+[Deployment and operator guide](docs/hosting.md) · [Privacy, limits and retention](PRIVACY.md)
+
 
 ## Pick a decision
 
@@ -91,4 +116,4 @@ Scenario input is a single complete JSON object. Use the exact strings shown by 
 
 Read the [CSV guide](docs/import.md) before using your own export. Source checkouts use `dist/cli/cards.cjs` and release ZIPs use `cards.cjs`. The CLI reads plain local JSON, not the encrypted browser backup.
 
-No accounts, automatic issuer connection, affiliate links or card applications. No affiliation with issuers. US English, USD only. MIT for original code. Product names are used for identification. Third-party licenses are bundled.
+No automatic claims, payments, affiliate links or card applications. Hosted services are opt-in. The offline ZIP cannot access them. No affiliation with issuers. US English, USD only. MIT for original code. Product names are used for identification. Third-party licenses are bundled.

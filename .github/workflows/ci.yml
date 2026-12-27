@@ -22,7 +22,7 @@ jobs:
       - run: HOME=/root npm run test:e2e
   release:
     needs: check
-    if: github.event_name == 'push' && github.repository == 'shafics/credit-card-benefits-tracker' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release CardGuard v1.1.0'
+    if: github.event_name == 'push' && github.repository == 'shafics/credit-card-benefits-tracker' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release CardGuard v1.2.0'
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -39,8 +39,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.1.0 > /dev/null 2>&1; then
+          if gh release view v1.2.0 > /dev/null 2>&1; then
             echo "Release already exists. Preserving its original tag and assets."
             exit 0
           fi
-          gh release create v1.1.0 release/* --target "$GITHUB_SHA" --title "CardGuard v1.1.0" --notes-file CHANGELOG.md
+          gh release create v1.2.0 release/* --target "$GITHUB_SHA" --title "CardGuard v1.2.0" --notes-file CHANGELOG.md

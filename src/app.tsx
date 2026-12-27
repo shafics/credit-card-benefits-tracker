@@ -61,6 +61,9 @@ import {
 } from "./forms";
 import "./style.css";
 import "./guard.css";
+import { Cloud } from "lucide-react";
+import { Connect, initialTab, type Tab } from "./connect";
+import type { Session } from "./network";
 import { Welcome, Casebook, Planner, fromPurchase, type Focus } from "./whatif";
 import { tools } from "./decisions";
 import { FolderOpen, SlidersHorizontal } from "lucide-react";
@@ -73,6 +76,7 @@ const pages = [
   "Privacy",
   "What if",
   "Cases",
+  "Connect",
 ];
 const navIcons = [
   Layers3,
@@ -82,6 +86,7 @@ const navIcons = [
   ShieldCheck,
   SlidersHorizontal,
   FolderOpen,
+  Cloud,
 ];
 function Logo() {
   return (
@@ -365,6 +370,10 @@ function MessageEditor({
   );
 }
 function App() {
+  const [tab, chooseTab] = useState<Tab>(initialTab || "plans"),
+    [session, connect] = useState<Session>();
+  const epoch = useRef(0),
+    now = epoch.current;
   const [w, W] = useState<Wallet>(() =>
       location.hash === "#demo" ? demo() : blank(),
     ),
@@ -373,14 +382,16 @@ function App() {
     })),
     [turn, move] = useState(0),
     [page, P] = useState(() =>
-      location.hash === "#renewal"
-        ? 3
-        : location.hash === "#cases"
-          ? 6
-          : tools.some((t) => t.id === location.hash.slice(1)) ||
-              location.hash === "#directory"
-            ? 5
-            : 0,
+      initialTab
+        ? 7
+        : location.hash === "#renewal"
+          ? 3
+          : location.hash === "#cases"
+            ? 6
+            : tools.some((t) => t.id === location.hash.slice(1)) ||
+                location.hash === "#directory"
+              ? 5
+              : 0,
     ),
     [modal, M] = useState<D>(),
     [message, msg] = useState(""),
@@ -398,16 +409,22 @@ function App() {
     msg("");
   };
   const go = (p: number) => {
+    epoch.current++;
     P(p);
     close();
     window.scrollTo(0, 0);
   };
+  function access(t: Tab) {
+    chooseTab(t);
+    go(7);
+  }
   function launch(f: Focus) {
     focusOn(f);
     move((n) => n + 1);
     go(5);
   }
   function replace(n: Wallet) {
+    connect(undefined);
     W(n);
     focusOn({ key: "all" });
     move((v) => v + 1);
@@ -556,12 +573,13 @@ function App() {
             <Logo />
           </button>
           <nav aria-label="Workspace">
-            {[0, 1, 2, 5, 6, 3, 4].map((i) => {
+            {[0, 1, 2, 5, 6, 3, 7, 4].map((i) => {
               const s = pages[i];
               let Icon = navIcons[i];
               return (
                 <button
                   key={s}
+                  className={i === 7 ? "access" : undefined}
                   aria-current={i === page ? "page" : undefined}
                   onClick={() => (i === 5 ? launch({ key: "all" }) : go(i))}
                 >
@@ -620,11 +638,12 @@ function App() {
         {!modal && notice}
         {home ? (
           <Welcome
+            openTools={access}
             launch={launch}
             restore={() => dialog("Backup and restore")}
             start={() => add()}
             show={() =>
-              w.scenarios?.length
+              w.scenarios?.length || session
                 ? window.open(location.pathname + "#demo", "_blank", "noopener")
                 : replace(demo())
             }
@@ -1049,20 +1068,47 @@ function App() {
               />
             )}
             {page === 3 && <Compare total={t.after} />}
+            {page === 7 && (
+              <Connect
+                tab={tab}
+                open={access}
+                session={session}
+                set={(v) => {
+                  if (epoch.current === now) connect(v);
+                }}
+                w={w}
+                enter={(wallet) => {
+                  W(wallet);
+                  U([]);
+                  F("All");
+                  S(20);
+                  focusOn({ key: "all" });
+                  move((v) => v + 1);
+                }}
+                commit={commit}
+                activity={() => {
+                  F("All");
+                  S(20);
+                  go(2);
+                }}
+              />
+            )}
             {page === 4 && (
               <div className="grid">
                 <section className="panel">
-                  <h2>Your files stay here</h2>
+                  <h2>Local by default</h2>
                   <p>
-                    Personal data is held in this tab’s memory. No sign-in,
-                    tracking scripts, bank tokens or statement uploads. Closing
-                    or refreshing loses unsaved edits. Hosting providers can see
-                    normal page requests. Saved files, extensions and shared
-                    computers carry separate risks.
+                    This tab holds your wallet until you refresh or close it.
+                    Back up first. Optional cloud sync sends an encrypted copy.
+                    A bank link lets the server read SimpleFIN data on request.
+                    Live lists send only the program name. Hosting providers can
+                    see normal request metadata.
                   </p>
                   <p>
-                    Clearing drops this app’s active workspace and undo history.
-                    It cannot erase downloads or guarantee forensic deletion.
+                    Clearing removes this tab’s wallet, undo history and
+                    connection key. Keep your private key. Use Connect → Cloud
+                    sync to delete online data separately. Revoke bank access at
+                    SimpleFIN.
                   </p>
                   <button onClick={() => dialog("Clear workspace")}>
                     Clear workspace

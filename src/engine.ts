@@ -1,6 +1,6 @@
 import { z } from "zod";
 import catalog from "../catalog.json" with { type: "json" };
-export const version = "1.1.0";
+export const version = "1.2.0";
 export const day = z.iso.date();
 export const money = z.int().min(0).max(9999999999);
 const name = z

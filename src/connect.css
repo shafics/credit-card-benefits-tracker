@@ -1,0 +1,227 @@
+.launchers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: -10px 0 26px;
+}
+.launchers button {
+  padding: 16px 18px;
+  justify-content: start;
+  font-size: 16px;
+  gap: 12px;
+}
+.launchers button svg:first-child {
+  color: var(--teal);
+  width: 23px;
+  height: 23px;
+}
+.launchers button svg:last-child {
+  margin-left: auto;
+  width: 17px;
+}
+nav .access {
+  background: #e1f4ec;
+  color: #005444;
+}
+nav [aria-current="page"].access,
+.switcher button[aria-pressed="true"] {
+  background: #10413c;
+  color: white;
+}
+.switcher {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  background: #e6efea;
+  padding: 5px;
+  border-radius: 15px;
+  margin: 4px 0 25px;
+}
+.switcher button {
+  transition: none;
+  border: 0;
+  background: transparent;
+  flex: 1;
+  min-height: 48px;
+  color: #254740;
+}
+.switcher button:hover:not([aria-pressed="true"]) {
+  background: white;
+  color: #10332d;
+}
+.switcher button[aria-pressed="true"]:hover {
+  color: white;
+  background: #10413c;
+}
+.connect .eyebrow {
+  margin: 0 0 12px;
+  letter-spacing: 0.09em;
+}
+.connect .cloudgrid {
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+.connect .cloudgrid h2 {
+  font-size: clamp(25px, 2.1vw, 36px);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+.connect .panel {
+  padding: clamp(19px, 2.6vw, 38px);
+}
+.connect .panel.pro {
+  background:
+    radial-gradient(ellipse at 100% 0, #196255, transparent 60%), #103e38;
+  color: white;
+  border-color: #174840;
+}
+.connect .panel.pro p {
+  color: #edf9f2;
+}
+.connect .panel.pro .eyebrow {
+  color: #b9fbcf;
+}
+.connect ul {
+  padding: 0;
+  list-style: none;
+  margin: 20px 0 25px;
+}
+.connect li {
+  padding: 9px 0;
+  display: flex;
+  gap: 10px;
+  align-items: start;
+}
+.connect li:before {
+  content: "✓";
+  font-weight: 800;
+}
+.connect .panel.pro button {
+  background: #dcfacc;
+  color: #103e38;
+}
+.connect .panel p {
+  margin: 12px 0 18px;
+}
+.connect .panel label {
+  margin-top: 9px;
+}
+.connect .panel small {
+  display: block;
+  line-height: 1.55;
+  margin-top: 13px;
+}
+.connect .panel .tick,
+.connect .panel .bankrow {
+  display: flex;
+  align-items: start;
+  gap: 11px;
+  margin: 14px 0;
+  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 500;
+}
+.connect input[type="checkbox"] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  margin: 2px 0;
+  accent-color: var(--teal);
+}
+.connect .bankrow {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 11px;
+  overflow-wrap: anywhere;
+}
+.connect .bankrow b {
+  margin-left: auto;
+  flex: none;
+}
+.connect .bankrow small {
+  margin: 0;
+}
+.connect .bankrows {
+  overflow: auto;
+  max-height: 54vh;
+  padding: 0 5px;
+}
+.connect .panel a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.connect input,
+.connect select {
+  max-width: 100%;
+}
+.connect button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+@media (min-width: 891px) and (max-width: 1180px) {
+  header nav button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  header .logo em {
+    display: none;
+  }
+  header .wrap {
+    gap: 6px;
+  }
+}
+@media (max-width: 890px) {
+  .launchers button {
+    padding: 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .connect .cloudgrid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .switcher {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 14px;
+  }
+  .switcher button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  .launchers {
+    gap: 6px;
+    margin: 0 0 18px;
+  }
+  .launchers button {
+    flex-direction: column;
+    font-size: 13px;
+    gap: 6px;
+    padding: 10px 5px;
+    line-height: 1.25;
+  }
+  .launchers button svg:last-child {
+    display: none;
+  }
+  header nav {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  header nav button {
+    font-size: clamp(10px, 2.5vw, 13px);
+  }
+  .connect .pair {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 375px) {
+  header nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  header nav button {
+    font-size: 12px;
+  }
+}

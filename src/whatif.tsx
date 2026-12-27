@@ -1,3 +1,4 @@
+import { Shortcuts, type Tab } from "./connect";
 import React, { useState } from "react";
 import {
   ArrowRight,
@@ -183,6 +184,10 @@ function Directory({ w }: { w: Wallet }) {
       </div>
       <h2>Does the purchase qualify?</h2>
       <p>
+        Use Connect → Merchants to check live Hilton Aspire and Amex Gold dining
+        lists.
+      </p>
+      <p>
         Search for a named partner, channel or benefit. A location or
         intermediary can change eligibility. Check the terms for the exact
         branch and payment method.
@@ -300,12 +305,14 @@ function Cards({ launch }: { launch: Launch }) {
   );
 }
 export function Welcome({
+  openTools,
   start,
   upload,
   show,
   launch,
   restore,
 }: {
+  openTools: (t: Tab) => void;
   start: () => void;
   upload: () => void;
   show: () => void;
@@ -429,6 +436,7 @@ export function Welcome({
           </div>
         </section>
       </section>
+      <Shortcuts open={openTools} />
       <section className="demolink">
         <div className="line">
           <span className="stamp">
