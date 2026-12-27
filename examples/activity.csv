@@ -1,0 +1,11 @@
+id,date,amount,type,rule,group,holder,planned,eligible
+f1,2026-01-02,95,fee,,,Alex,,
+t1,2026-09-01,200,purchase,travel,Trip,Sam,0,yes
+t2,2026-09-03,200,credit,travel,Trip,Sam,,
+t3,2026-09-09,200,refund,travel,Trip,Sam,,
+t4,2026-09-11,200,reversal,travel,Trip,Sam,,
+d1,2026-10-10,70,purchase,dining,Dinner,Alex,40,yes
+d2,2026-10-10,58,purchase,dining,Dinner,Sam,,yes
+d3,2026-10-12,100,credit,dining,Dinner,Alex,,
+s1,2026-12-01,25,purchase,stream,Subscription,Alex,25,yes
+s2,2026-12-03,15,credit,stream,Subscription,Alex,,

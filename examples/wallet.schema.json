@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "zone": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "accounts": {
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\w-]{1,90}$"
+          },
+          "product": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          },
+          "alias": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          },
+          "holders": {
+            "minItems": 1,
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 70
+            }
+          },
+          "anchor": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "rules": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[\\w-]{1,90}$"
+                },
+                "product": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 70
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 70
+                },
+                "cap": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9999999999
+                },
+                "per": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9999999999
+                },
+                "dec": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9999999999
+                },
+                "period": {
+                  "type": "string",
+                  "enum": [
+                    "month",
+                    "quarter",
+                    "half",
+                    "year",
+                    "anniversary",
+                    "four years",
+                    "once",
+                    "stay",
+                    "custom",
+                    "statement",
+                    "rolling"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "statement",
+                    "balance",
+                    "checkout",
+                    "certificate",
+                    "points",
+                    "access",
+                    "rate",
+                    "offer",
+                    "protection",
+                    "visit"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 650
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 730
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": ""
+                    },
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  ]
+                },
+                "checked": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "version": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "until": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "length": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1461
+                },
+                "owner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 70
+                },
+                "pool": {
+                  "type": "string",
+                  "pattern": "^[\\w-]{1,90}$"
+                },
+                "poolCap": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9999999999
+                },
+                "active": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "restore": {
+                  "type": "boolean"
+                },
+                "snooze": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                }
+              },
+              "required": [
+                "id",
+                "product",
+                "title",
+                "cap",
+                "period",
+                "kind",
+                "note",
+                "days",
+                "url",
+                "checked",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "product",
+          "alias",
+          "holders",
+          "rules"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "maxItems": 20000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[\\w-]{1,90}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "account": {
+            "type": "string",
+            "pattern": "^[\\w-]{1,90}$"
+          },
+          "holder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "credit",
+              "refund",
+              "reversal",
+              "fee",
+              "fee refund",
+              "issued",
+              "redeemed",
+              "review",
+              "ignored"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "pattern": "^[\\w-]{1,90}$"
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          },
+          "baseline": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999999999
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "statement"
+            ]
+          },
+          "row": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "amount",
+          "account",
+          "holder",
+          "type",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    }
+  },
+  "required": [
+    "v",
+    "asOf",
+    "zone",
+    "demo",
+    "accounts",
+    "events",
+    "changes"
+  ],
+  "additionalProperties": false
+}

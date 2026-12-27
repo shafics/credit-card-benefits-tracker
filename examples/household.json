@@ -1,0 +1,84 @@
+{
+  "v": 1,
+  "asOf": "2026-12-26",
+  "zone": "America/New_York",
+  "demo": true,
+  "accounts": [
+    {
+      "id": "atlas",
+      "alias": "Household",
+      "holders": [
+        "Alex",
+        "Sam"
+      ],
+      "product": "Atlas Reserve",
+      "anchor": "2026-01-01",
+      "from": "2026-01-01",
+      "to": "2026-12-26",
+      "rules": [
+        {
+          "id": "dining",
+          "title": "Shared dining",
+          "product": "Atlas Reserve",
+          "cap": 10000,
+          "period": "quarter",
+          "kind": "statement",
+          "note": "One allowance shared by Alex and Sam each quarter.",
+          "days": 14,
+          "url": "",
+          "checked": "2026-12-26",
+          "version": 1,
+          "active": "2026-01-01",
+          "restore": true
+        },
+        {
+          "id": "stream",
+          "title": "Streaming",
+          "product": "Atlas Reserve",
+          "cap": 2500,
+          "period": "month",
+          "kind": "statement",
+          "note": "Up to $25 each month for this enrolled subscription. Allow 14 calendar days.",
+          "days": 14,
+          "url": "",
+          "checked": "2026-12-26",
+          "version": 1,
+          "active": "2026-01-01",
+          "restore": true
+        },
+        {
+          "id": "travel",
+          "title": "Travel",
+          "product": "Atlas Reserve",
+          "cap": 20000,
+          "period": "year",
+          "kind": "statement",
+          "note": "Canceled bookings reverse the reimbursement.",
+          "days": 14,
+          "url": "",
+          "checked": "2026-12-26",
+          "version": 1,
+          "active": "2026-01-01",
+          "restore": true
+        },
+        {
+          "id": "shop",
+          "title": "Shopping",
+          "product": "Atlas Reserve",
+          "cap": 7000,
+          "period": "year",
+          "kind": "statement",
+          "note": "Spend $100 for a $70 credit. Skip unnecessary purchases.",
+          "days": 14,
+          "url": "",
+          "checked": "2026-12-26",
+          "version": 1,
+          "active": "2026-01-01",
+          "restore": true
+        }
+      ]
+    }
+  ],
+  "events": [],
+  "changes": []
+}

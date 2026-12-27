@@ -1,0 +1,1333 @@
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Layers3,
+  ArrowUpRight,
+  ArrowRight,
+  ChevronRight,
+  Check,
+  Plus,
+  FileUp,
+  LockKeyhole,
+  History,
+  CalendarDays,
+  ShieldCheck,
+  X,
+  WalletCards,
+  ReceiptText,
+  Undo2,
+  FileCheck2,
+  BookOpen,
+  Menu,
+  ChartNoAxesCombined,
+  CircleCheck,
+  ScanLine,
+  Info,
+  Download,
+  Wifi,
+} from "lucide-react";
+import {
+  audit,
+  bucket,
+  limit,
+  packet,
+  period,
+  products,
+  rules,
+  blank,
+  localDay,
+  plus,
+  usd,
+  cents,
+  schema,
+  type Wallet,
+  type Case,
+  type Entry,
+  type Rule,
+  type Account,
+} from "./engine";
+import { demo, html, summary, ics } from "./io";
+import {
+  CardForm,
+  BenefitForm,
+  EntryForm,
+  Vault,
+  Importer,
+  Form,
+  Field,
+  Select,
+  save,
+  id,
+} from "./forms";
+import "./style.css";
+const repo = "https://github.com/shafics/credit-card-benefits-tracker";
+const pages = ["Today", "Wallet", "Activity", "Renewal", "Privacy"];
+const navIcons = [
+  Layers3,
+  WalletCards,
+  History,
+  ChartNoAxesCombined,
+  ShieldCheck,
+];
+function Logo() {
+  return (
+    <span className="logo">
+      <span>
+        <Layers3 size={21} />
+      </span>
+      depthfirst<span className="dot">.</span>
+      <em>Card Benefits</em>
+    </span>
+  );
+}
+function Art({ c }: { c: Case }) {
+  return (
+    <div className="art" aria-hidden="true">
+      <div className="card">
+        <div className="between">
+          <strong>ATLAS</strong>
+          <Wifi />
+        </div>
+        <div className="chip" />
+        <div className="last">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2084</div>
+        <b>RESERVE</b>
+      </div>
+      <div className="receipt">
+        <div className="between">
+          <ReceiptText />
+          <b>DINNER FOR TWO</b>
+        </div>
+        <div className="between">
+          <span>Meal</span>
+          <b>{usd(c.net + c.paid)}</b>
+        </div>
+        <div className="between">
+          <span>Credit posted</span>
+          <b>−{usd(c.net)}</b>
+        </div>
+        <div className="between dashed">
+          <span>Paid</span>
+          <b>{usd(c.paid)}</b>
+        </div>
+        <div className="between">
+          <span>Original plan</span>
+          <b>{usd(c.baseline!)}</b>
+        </div>
+        <div className="result">
+          <span>Actual savings</span>
+          <strong>{usd(c.saved!)}</strong>
+        </div>
+      </div>
+      <span className="seal">
+        <Check size={28} strokeWidth={3} />
+      </span>
+    </div>
+  );
+}
+function Hero({
+  start,
+  show,
+  upload,
+}: {
+  start: () => void;
+  show: () => void;
+  upload: () => void;
+}) {
+  const c = audit(demo()).list.find((x) => x.r.id === "dining")!;
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <div className="eyebrow">
+            <i /> CREDIT CARD BENEFITS TRACKER
+          </div>
+          <h1>
+            Did the credit
+            <br />
+            <em>actually post?</em>
+          </h1>
+          <p>
+            Check your statement credits, catch reversals and see what you saved
+            after extra spending and annual fees.
+          </p>
+          <div className="line">
+            <button className="primary big" onClick={start}>
+              Check my cards <ArrowRight />
+            </button>
+            <button className="big" onClick={show}>
+              Try the example
+            </button>
+          </div>
+          <button className="link" onClick={upload}>
+            <FileUp />
+            Import a statement
+          </button>
+        </div>
+        <div>
+          <Art c={c} />
+          <button className="link caption" onClick={show}>
+            A {usd(c.net)} credit saved this household {usd(c.saved!)}. See why{" "}
+            <ChevronRight />
+          </button>
+        </div>
+      </section>
+      <div className="proof">
+        {[
+          [LockKeyhole, "No bank login"],
+          [ShieldCheck, "Processed on this device"],
+          [WalletCards, products.length + " US cards + custom"],
+          [BookOpen, rules.length + " sourced benefits"],
+        ].map(([I, s]: any) => (
+          <span key={s}>
+            <I />
+            {s}
+          </span>
+        ))}
+      </div>
+      <div className="tiles">
+        {[
+          [
+            FileCheck2,
+            "Find missing credits",
+            "Separate a posted reimbursement from a purchase that still needs checking.",
+          ],
+          [
+            Layers3,
+            "Share one allowance",
+            "Track two cardholders against the same cap without counting it twice.",
+          ],
+          [
+            ChartNoAxesCombined,
+            "Review your fee",
+            "Compare keeping your card with your next best option.",
+          ],
+        ].map(([Icon, title, s]: any) => (
+          <section key={title}>
+            <Icon />
+            <h3>{title}</h3>
+            <p>{s}</p>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+function Modal({
+  close,
+  title,
+  children,
+}: {
+  close: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    let el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog aria-labelledby="modal" ref={ref} onCancel={close}>
+      <div className="between">
+        <h2 id="modal">{title}</h2>
+        <button className="icon" aria-label="Close" onClick={close}>
+          <X />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+function Source({ r, asOf }: { r: Rule; asOf: string }) {
+  return (
+    <>
+      <p>{r.note}</p>
+      {r.url ? (
+        <small>
+          <a href={r.url} target="_blank" rel="noreferrer">
+            Issuer terms ↗
+          </a>{" "}
+          · Checked {r.checked} · v{r.version}{" "}
+          {asOf > plus(r.checked, 90)
+            ? "· Recheck terms before relying on this benefit."
+            : ""}
+        </small>
+      ) : (
+        <small>Local rule · confirm details with your issuer.</small>
+      )}
+    </>
+  );
+}
+function DemoPlan({ c, set }: { c: Case; set: (v: number) => void }) {
+  return (
+    <section className="panel dark">
+      <div className="eyebrow">THE DINNER TEST</div>
+      <h2>
+        {usd(c.net)} back. {usd(c.saved!)} saved.
+      </h2>
+      <p>
+        Two cardholders spent{" "}
+        {c.events
+          .filter((e) => e.type === "purchase")
+          .map((e) => usd(e.amount))
+          .join(" + ")}
+        . One shared credit left {usd(c.paid)} out of pocket.
+      </p>
+      <label>
+        What would dinner normally cost? <strong>{usd(c.baseline!)}</strong>
+        <input
+          type="range"
+          min="0"
+          max="130"
+          step="1"
+          value={c.baseline! / 100}
+          onChange={(e) => set(+e.target.value * 100)}
+        />
+      </label>
+      <div className="between">
+        <small>$0</small>
+        <small>$130</small>
+      </div>
+      <div className="math">
+        {usd(c.baseline!)} planned − {usd(c.paid)} paid = {usd(c.saved!)}
+      </div>
+    </section>
+  );
+}
+function Compare({ total }: { total: number }) {
+  let [v, V] = useState(["", "", "", "", "", ""]);
+  let a = v.map((s) => {
+    try {
+      return cents(s);
+    } catch {
+      return NaN;
+    }
+  });
+  return (
+    <div className="grid">
+      <section className="panel">
+        <h2>Next 12 months</h2>
+        <p>
+          Enter realistic annual savings after extra spending. Exclude one-time
+          bonuses and perks you would skip.
+        </p>
+        {["Current card", "Lower-fee alternative", "Rest of wallet"].map(
+          (k, i) => (
+            <div key={k}>
+              <h3>{k}</h3>
+              <div className="pair">
+                {["Savings", "Annual fees"].map((s, j) => (
+                  <label key={s}>
+                    {s} ($)
+                    <input
+                      inputMode="decimal"
+                      value={v[i * 2 + j]}
+                      onChange={(e) =>
+                        V(
+                          v.map((z, n) =>
+                            n === i * 2 + j ? e.target.value : z,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          ),
+        )}
+      </section>
+      <section className="panel">
+        <div className="eyebrow">RENEWAL WORKSHEET</div>
+        <h2>How much would you keep?</h2>
+        {["Keep", "Switch", "Use remaining cards"].map((t, i) => (
+          <p className="between" key={t}>
+            {t}
+            <b>
+              {isNaN(a[2 * i] - a[2 * i + 1])
+                ? "Enter both amounts"
+                : usd(a[2 * i] - a[2 * i + 1])}
+            </b>
+          </p>
+        ))}
+        {a.every(Number.isFinite) && (
+          <p className="callout">
+            Keeping this card changes projected savings by{" "}
+            {usd(a[0] - a[1] - Math.max(a[2] - a[3], a[4] - a[5]))} versus your
+            best alternative. Break-even savings are{" "}
+            {usd(a[1] + Math.max(a[2] - a[3], a[4] - a[5]))}.
+          </p>
+        )}
+        <p>
+          Known value across your recorded activity so far is {usd(total)} after
+          recorded fees. A partial year can be misleading. Confirm fees,
+          coverage and points retention before changing accounts.
+        </p>
+        <h3>Portal or direct?</h3>
+        <p>
+          Compare equivalent trips including taxes, cancellation terms and party
+          size.
+        </p>
+        <Portal />
+      </section>
+    </div>
+  );
+}
+function Portal() {
+  const [r, R] = useState("");
+  return (
+    <Form
+      submit="Compare prices"
+      apply={(v) => {
+        let pay = Math.max(0, cents(v.portal) - cents(v.discount));
+        R(
+          "Portal total " +
+            usd(pay) +
+            " · difference in your favor " +
+            usd(cents(v.direct) - pay),
+        );
+      }}
+    >
+      <Field k="portal" label="Portal before credit ($)" req />
+      <Field k="discount" label="Eligible credit ($)" req />
+      <Field k="direct" label="Direct all-in price ($)" req />
+      <b role="status">{r}</b>
+    </Form>
+  );
+}
+type D = {
+  name: string;
+  a?: Account;
+  r?: Rule;
+  e?: Entry;
+  init?: Partial<Entry>;
+  c?: Case;
+  after?: boolean;
+};
+function AccountValue({ a, w }: { a: Account; w: Wallet }) {
+  const yr = period(
+    { ...a.rules[0], period: "anniversary", start: undefined },
+    w.asOf,
+    a.anchor,
+  );
+  const sub = {
+    ...w,
+    accounts: [a],
+    events: w.events.filter((e) => e.account === a.id),
+  };
+  const { list } = audit(sub);
+  const included = list.filter((c) => !yr || c.date >= yr.start);
+  const fee = sub.events
+    .filter((e) => e.date <= w.asOf && (!yr || e.date >= yr.start))
+    .reduce(
+      (s, e) =>
+        s +
+        (e.type === "fee" ? e.amount : e.type === "fee refund" ? -e.amount : 0),
+      0,
+    );
+  const known = included.filter((c) => c.saved !== undefined);
+  return (
+    <p className="callout">
+      {yr ? "Ownership year from " + yr.start : "All recorded periods"} · Fees{" "}
+      {usd(fee)} ·{" "}
+      {known.length
+        ? usd(known.reduce((s, c) => s + c.saved!, 0) - fee) +
+          " after fees from " +
+          known.length +
+          " valued groups"
+        : "Add planned costs to estimate savings"}
+      . Check incomplete periods.
+    </p>
+  );
+}
+function App() {
+  const [w, W] = useState<Wallet>(() =>
+      location.hash === "#demo" ? demo() : blank(),
+    ),
+    [page, P] = useState(0),
+    [modal, M] = useState<D>(),
+    [message, msg] = useState(""),
+    [undo, U] = useState<Wallet[]>([]),
+    [filter, F] = useState("All"),
+    [shown, S] = useState(20);
+  const { list, totals: t, spent, reserved } = useMemo(() => audit(w), [w]);
+  const home = !w.accounts.length && !page;
+  const dialog = (name: string, opts: Partial<D> = {}) => {
+    msg("");
+    M({ name, ...opts });
+  };
+  const close = () => {
+    M(undefined);
+    msg("");
+  };
+  const go = (p: number) => {
+    P(p);
+    close();
+    window.scrollTo(0, 0);
+  };
+  function replace(n: Wallet) {
+    W(n);
+    go(0);
+    U([]);
+    F("All");
+    S(20);
+    history.replaceState(null, "", location.pathname + (n.demo ? "#demo" : ""));
+  }
+  function commit(n: Wallet, text: string) {
+    const result = schema.safeParse({
+      ...n,
+      changes: [...n.changes, text].slice(-100),
+    });
+    if (!result.success) {
+      msg(
+        "Check the dates, holder names and benefits. Avoid account numbers and keep existing aliases for recorded activity.",
+      );
+      return;
+    }
+    U([...undo.slice(-8), w]);
+    W(result.data);
+    if (modal?.after) {
+      go(2);
+      dialog("Import statement");
+    } else {
+      if (!w.accounts.length) go(1);
+      else close();
+      msg(text);
+    }
+  }
+  const props = { w, commit, fail: msg };
+  function changeAccount(a: Account, patch: Partial<Account>) {
+    commit(
+      {
+        ...w,
+        accounts: w.accounts.map((b) =>
+          b.id === a.id ? { ...a, ...patch } : b,
+        ),
+      },
+      "Updated account",
+    );
+  }
+  const add = (after = false) => dialog("Add card", { after });
+  const upload = () =>
+    w.accounts.length ? dialog("Import statement") : add(true);
+  const entry = (i?: Partial<Entry>) =>
+    w.accounts.length ? dialog("Record activity", { init: i }) : add();
+  const open = (c: Case) => dialog("Benefit details", { c });
+  const download = (key: string, date: string) =>
+    save(ics(key, date), "check-benefit.ics");
+  const relevant = list
+    .filter(
+      (c) =>
+        c.check ||
+        c.flag ||
+        [
+          "Check statement",
+          "Check eligibility",
+          "Check posting window",
+          "Issued",
+          "Partly redeemed",
+        ].includes(c.status),
+    )
+    .filter((c) => !c.r.snooze || c.r.snooze <= w.asOf)
+    .sort((a, b) => b.check - a.check);
+  const dinner = list.find(
+    (c) =>
+      w.demo &&
+      c.r.id === "dining" &&
+      c.saved !== undefined &&
+      c.events.some((e) => e.id === c.events[0].id && e.type === "purchase"),
+  );
+  const actions = w.accounts
+    .flatMap((a) =>
+      a.rules.map((r) => {
+        let d = period(r, w.asOf, a.anchor)?.end;
+        return {
+          a,
+          r,
+          d: r.until && (!d || r.until < d) ? r.until : d,
+          left: limit(r, w.asOf) - (reserved.get(bucket(a, r, w.asOf)) || 0),
+        };
+      }),
+    )
+    .filter(
+      ({ r, left, d }) =>
+        d &&
+        d >= w.asOf &&
+        d <= plus(w.asOf, 31) &&
+        (!r.start || r.start <= w.asOf) &&
+        (!r.snooze || r.snooze <= w.asOf) &&
+        (left > 0 || r.kind === "certificate") &&
+        !relevant.some((c) => c.r === r) &&
+        !list.some(
+          (c) => c.r === r && c.status === "Redeemed" && c.window?.end === d,
+        ),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.r.kind === "certificate") -
+          Number(a.r.kind === "certificate") || a.d!.localeCompare(b.d!),
+    );
+  const filtered = [...w.events]
+    .reverse()
+    .filter((e) => filter === "All" || filter === e.type);
+  const guide = (name: string) => dialog(name);
+  const act = (a: Account, r: Rule) => dialog("Benefit settings", { a, r });
+  const summaryLine = (c: Case) => (
+    <button className="row" key={c.key} onClick={() => open(c)}>
+      <span>
+        <b>{c.r.title}</b>
+        <small>
+          {c.a.alias} · {c.date} · {c.group.slice(0, 22)}
+        </small>
+      </span>
+      <span>
+        <b>
+          {c.check
+            ? usd(c.check) + " to check"
+            : c.net
+              ? usd(c.net) + " net"
+              : ""}
+        </b>
+        <small>{c.status}</small>
+      </span>
+      <ChevronRight />
+    </button>
+  );
+  const notice = message && (
+    <p className="notice" role="status">
+      {message}
+    </p>
+  );
+  const ma = modal?.a,
+    mc = modal?.c;
+  return (
+    <>
+      <header>
+        <div className="wrap">
+          <button
+            aria-label="depthfirst. Card Benefits home"
+            className="bare"
+            onClick={() => go(0)}
+          >
+            <Logo />
+          </button>
+          <nav aria-label="Workspace">
+            {pages.map((s, i) => {
+              let Icon = navIcons[i];
+              return (
+                <button
+                  key={s}
+                  aria-current={i === page ? "page" : undefined}
+                  onClick={() => go(i)}
+                >
+                  <Icon />
+                  {s}
+                </button>
+              );
+            })}
+          </nav>
+          <a className="git" href={repo} rel="noreferrer" target="_blank">
+            GitHub <ArrowUpRight />
+          </a>
+        </div>
+      </header>
+      <main className="wrap">
+        {w.accounts.length > 0 && (
+          <div className="between strip">
+            <div className="line">
+              <b>{w.demo ? "Example data" : "Private session"}</b>
+              <button className="link" onClick={() => dialog("Reporting date")}>
+                <CalendarDays />
+                {w.asOf}
+              </button>
+            </div>
+            <div className="line">
+              {!!undo.length && (
+                <button
+                  className="link"
+                  onClick={() => {
+                    W(undo.at(-1)!);
+                    U(undo.slice(0, -1));
+                    msg("Last change undone");
+                  }}
+                >
+                  <Undo2 />
+                  Undo
+                </button>
+              )}
+              {w.demo ? (
+                <>
+                  <button className="link" onClick={() => replace(demo())}>
+                    Reset example
+                  </button>
+                  <button onClick={() => replace(blank())}>Exit example</button>
+                </>
+              ) : (
+                <button onClick={() => dialog("Backup and restore")}>
+                  Save backup
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        {!modal && notice}
+        {home ? (
+          <Hero
+            start={() => add()}
+            show={() => replace(demo())}
+            upload={upload}
+          />
+        ) : (
+          <>
+            <div className="between title">
+              <h1>{page === 0 ? "Your benefits today" : pages[page]}</h1>
+              <div className="line">
+                {page === 1 && (
+                  <button className="primary" onClick={() => add()}>
+                    <Plus />
+                    Add card
+                  </button>
+                )}
+                {page < 3 && page !== 1 && (
+                  <>
+                    <button onClick={upload}>
+                      <FileUp />
+                      Import CSV
+                    </button>
+                    <button className="primary" onClick={() => entry()}>
+                      <Plus />
+                      Record activity
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            {page === 0 && (
+              <>
+                <section className="metrics">
+                  {[
+                    ["Net credits", t.net],
+                    ["Estimated savings", t.saved],
+                    ["After fees", t.after],
+                    ["Worth checking", t.check],
+                  ].map(([s, n]) => (
+                    <button
+                      key={s}
+                      onClick={() => dialog("How we calculated this")}
+                    >
+                      <span>
+                        {s}
+                        <Info />
+                      </span>
+                      <strong>{usd(+n)}</strong>
+                    </button>
+                  ))}
+                </section>
+                <p className="muted">
+                  Through {w.asOf} · All recorded periods · {usd(t.posted)}{" "}
+                  statement + {usd(t.manual)} manual · {t.unknown} purchases
+                  without a reliable savings estimate · {t.review} to review
+                </p>
+                <div className="grid">
+                  <section className="panel">
+                    <div className="eyebrow">NEXT ACTIONS</div>
+                    <h2>Check these first</h2>
+                    {relevant.slice(0, 3).map(summaryLine)}
+                    {actions
+                      .slice(0, Math.max(0, 3 - relevant.length))
+                      .map(({ a, r, d, left }) => (
+                        <button
+                          key={a.id + r.id}
+                          className="row"
+                          onClick={() => act(a, r)}
+                        >
+                          <span>
+                            <b>{r.title}</b>
+                            <small>
+                              {a.alias} · By {d}
+                            </small>
+                          </span>
+                          <span>
+                            {r.kind === "certificate"
+                              ? "Check if issued"
+                              : w.demo && r.id === "shop"
+                                ? "Skip · costs $30"
+                                : usd(left) + " possible"}
+                            <small>
+                              {r.kind === "certificate"
+                                ? "Verify redemption"
+                                : "Only for planned spend"}
+                            </small>
+                          </span>
+                          <ChevronRight />
+                        </button>
+                      ))}
+                    {!relevant.length && !actions.length && (
+                      <p>
+                        No immediate cases in recorded activity. Add evidence or
+                        check the next reset in Wallet.
+                      </p>
+                    )}
+                    {w.demo && (
+                      <p className="callout">
+                        Skip the $70 shopping offer. Spending $100 on something
+                        you didn’t plan to buy costs you $30.
+                      </p>
+                    )}
+                    <button className="link" onClick={() => go(2)}>
+                      Review activity <ArrowRight />
+                    </button>
+                  </section>
+                  {dinner ? (
+                    <DemoPlan
+                      c={dinner}
+                      set={(v) =>
+                        commit(
+                          {
+                            ...w,
+                            events: w.events.map((x) =>
+                              x ===
+                              dinner.events.find(
+                                (e) => e.baseline !== undefined,
+                              )
+                                ? { ...x, baseline: v }
+                                : x,
+                            ),
+                          },
+                          "Dinner plan updated",
+                        )
+                      }
+                    />
+                  ) : (
+                    <section className="panel dark">
+                      <div className="eyebrow">SAVINGS REVIEW</div>
+                      <h2>{usd(t.saved)} before fees</h2>
+                      <p>
+                        We compare what you normally pay with what you actually
+                        spent after credits. Add the alternative once per group
+                        to improve this estimate.
+                      </p>
+                      <button onClick={() => go(3)}>
+                        Review renewal <ArrowRight />
+                      </button>
+                    </section>
+                  )}
+                </div>
+                <section className="panel section">
+                  <h2>Credit trail</h2>
+                  {list.slice(0, 15).map(summaryLine)}
+                  {!list.length && (
+                    <p>
+                      Record a purchase and the matching statement credit in one
+                      group to see the trail.
+                    </p>
+                  )}
+                  <button className="link" onClick={() => go(2)}>
+                    All activity <ChevronRight />
+                  </button>
+                </section>
+              </>
+            )}
+            {page === 1 && (
+              <>
+                {!w.accounts.length && (
+                  <p>
+                    Use a nickname for your first account. No banking
+                    credentials needed.
+                  </p>
+                )}
+                {w.accounts.map((a) => (
+                  <section className="panel section" key={a.id}>
+                    <div className="between">
+                      <div>
+                        <div className="eyebrow">{a.product}</div>
+                        <h2>{a.alias}</h2>
+                        <p>
+                          {a.holders.join(" + ")} · Statements {a.from || "—"}{" "}
+                          through {a.to || "—"}
+                        </p>
+                      </div>
+                      <div className="line">
+                        <button
+                          onClick={() => dialog("Account details", { a })}
+                        >
+                          Edit coverage
+                        </button>
+                        <button onClick={() => dialog("New benefit", { a })}>
+                          + Custom benefit
+                        </button>
+                      </div>
+                    </div>
+                    <AccountValue a={a} w={w} />
+                    {a.rules.map((r) => {
+                      let b = bucket(a, r, w.asOf),
+                        w1 = period(r, w.asOf, a.anchor),
+                        max = limit(r, w.asOf),
+                        used = spent.get(b) || 0,
+                        res = reserved.get(b) || 0;
+                      return (
+                        <details key={r.id}>
+                          <summary>
+                            {r.title} · {r.period}{" "}
+                            {r.until && r.until < w.asOf
+                              ? " · Expired"
+                              : max
+                                ? " · " +
+                                  usd(Math.max(0, max - res)) +
+                                  " of " +
+                                  usd(max) +
+                                  " uncommitted"
+                                : ""}
+                          </summary>
+                          <Source r={r} asOf={w.asOf} />
+                          <p>
+                            {r.kind} · {r.owner || "Account-wide"} ·{" "}
+                            {r.active
+                              ? "Activated " + r.active
+                              : "Confirm enrollment if required"}{" "}
+                            ·{" "}
+                            {w1 ? "Period ends " + w1.end : "Check reset date"}
+                            {r.days ? " · " + r.days + " days to post" : ""}
+                          </p>
+                          {!!max && (
+                            <p>
+                              Used {usd(used)} · Reserved or awaiting
+                              confirmation {usd(Math.max(0, res - used))}.
+                              Verify availability with your issuer.
+                            </p>
+                          )}
+                          <div className="line">
+                            <button onClick={() => act(a, r)}>Settings</button>
+                            <button
+                              onClick={() =>
+                                entry({
+                                  account: a.id,
+                                  rule: r.id,
+                                  type:
+                                    r.kind === "certificate"
+                                      ? "issued"
+                                      : "purchase",
+                                })
+                              }
+                            >
+                              Record
+                            </button>
+                            {w1 && (
+                              <button
+                                onClick={() => download(r.id + a.id, w1.end)}
+                              >
+                                <CalendarDays />
+                                Save reminder
+                              </button>
+                            )}
+                          </div>
+                        </details>
+                      );
+                    })}
+                  </section>
+                ))}
+              </>
+            )}
+            {page === 2 && (
+              <>
+                <section className="panel">
+                  <div className="between">
+                    <h2>{filtered.length} entries</h2>
+                    <div className="line">
+                      <Select
+                        k="filter"
+                        label="Show"
+                        d={filter}
+                        items={[
+                          "All",
+                          ...[
+                            "review",
+                            "purchase",
+                            "credit",
+                            "refund",
+                            "reversal",
+                            "fee",
+                            "fee refund",
+                            "issued",
+                            "redeemed",
+                            "ignored",
+                          ],
+                        ]}
+                        on={F}
+                      />
+                      <button
+                        onClick={() => save(summary(list), "summary.csv")}
+                      >
+                        Redacted CSV
+                      </button>
+                    </div>
+                  </div>
+                  <p>
+                    Match CSV row numbers to the original file. Descriptions are
+                    discarded. Choose a row to link it to a group, split a
+                    payment, or mark it ignored. Future entries do not affect
+                    current totals.
+                  </p>
+                  {filtered.slice(0, shown).map((e) => {
+                    let a = w.accounts.find((a) => a.id === e.account)!,
+                      r = a.rules.find((r) => r.id === e.rule);
+                    return (
+                      <button
+                        className="row"
+                        key={e.id}
+                        onClick={() => dialog("Edit activity", { e })}
+                      >
+                        <span>
+                          <b>
+                            {e.type} · {r?.title || a.alias}
+                          </b>
+                          <small>
+                            {e.date} · {e.holder} · {e.group || "Unlinked"}
+                            {e.row ? " · CSV row " + e.row : ""}
+                            {e.type === "review" && e.direction
+                              ? " · " +
+                                (e.direction === "in" ? "incoming" : "outgoing")
+                              : ""}
+                          </small>
+                        </span>
+                        <span>
+                          {r &&
+                          ["points", "rate", "access", "visit"].includes(r.kind)
+                            ? e.amount / 100 + " units"
+                            : usd(e.amount)}
+                          <small>{e.source}</small>
+                        </span>
+                        <ChevronRight />
+                      </button>
+                    );
+                  })}
+                  {shown < filtered.length && (
+                    <button onClick={() => S(shown + 50)}>Show more</button>
+                  )}
+                  <details>
+                    <summary>Recent corrections and imports</summary>
+                    {w.changes.map((v, i) => (
+                      <p key={i}>
+                        {i + 1}. {v}
+                      </p>
+                    ))}
+                  </details>
+                </section>
+                <section className="panel section">
+                  <h2>Reconciled groups</h2>
+                  {list.slice(0, shown).map(summaryLine)}
+                </section>
+              </>
+            )}
+            {page === 3 && <Compare total={t.after} />}
+            {page === 4 && (
+              <div className="grid">
+                <section className="panel">
+                  <h2>Your files stay here</h2>
+                  <p>
+                    Personal data is held in this tab’s memory. No sign-in,
+                    tracking scripts, bank tokens or statement uploads. Closing
+                    or refreshing loses unsaved edits. Hosting providers can see
+                    normal page requests. Saved files, extensions and shared
+                    computers carry separate risks.
+                  </p>
+                  <p>
+                    Clearing drops this app’s active workspace and undo history.
+                    It cannot erase downloads or guarantee forensic deletion.
+                  </p>
+                  <button onClick={() => dialog("Clear workspace")}>
+                    Clear workspace
+                  </button>
+                </section>
+                <section className="panel">
+                  <h2>Take your wallet with you</h2>
+                  <button
+                    className="primary"
+                    onClick={() => dialog("Backup and restore")}
+                  >
+                    Backup and restore
+                  </button>
+                  <p>
+                    Each month, restore your backup, import new statements,
+                    confirm dates, review open credits and save a new backup.
+                    Calendar files are snapshots.
+                  </p>
+                  <a href={repo + "/releases/latest"}>
+                    Offline app, CLI and skill ↗
+                  </a>
+                </section>
+              </div>
+            )}
+          </>
+        )}
+        <footer>
+          <div className="line">
+            {[
+              "Check a delayed credit",
+              "December checklist",
+              "Issuer sources",
+            ].map((k) => (
+              <button key={k} className="link" onClick={() => guide(k)}>
+                {k}
+              </button>
+            ))}
+            <button
+              className="link"
+              onClick={() => dialog("Backup and restore")}
+            >
+              Restore backup
+            </button>
+          </div>
+          <small>
+            DepthFirst · US consumer cards · Independent estimates. Verify
+            issuer terms.
+          </small>
+        </footer>
+      </main>
+      {modal && (
+        <Modal title={modal.name} close={close} key={modal.name}>
+          {notice}
+          {["Add card", "Account details"].includes(modal.name) && (
+            <CardForm {...props} a={ma} after={modal.after} />
+          )}
+          {ma && ["New benefit", "Benefit settings"].includes(modal.name) && (
+            <>
+              <BenefitForm {...props} a={ma} r={modal.r} />
+              {modal.r && (
+                <div className="line">
+                  <button
+                    onClick={() =>
+                      entry({
+                        account: ma.id,
+                        rule: modal.r!.id,
+                        type:
+                          modal.r!.kind === "certificate"
+                            ? "redeemed"
+                            : "purchase",
+                      })
+                    }
+                  >
+                    Record use
+                  </button>
+                  <button
+                    onClick={() =>
+                      changeAccount(ma, {
+                        rules: ma.rules.map((x) =>
+                          x === modal.r ? { ...x, snooze: plus(w.asOf, 7) } : x,
+                        ),
+                      })
+                    }
+                  >
+                    Skip for 7 days
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          {["Record activity", "Edit activity", "Split entry"].includes(
+            modal.name,
+          ) && (
+            <>
+              <EntryForm
+                {...props}
+                old={modal.e}
+                init={modal.init}
+                split={modal.name === "Split entry"}
+              />
+              {modal.name === "Edit activity" && (
+                <button onClick={() => dialog("Split entry", { e: modal.e })}>
+                  Split entry
+                </button>
+              )}
+            </>
+          )}
+          {modal.name === "Import statement" && <Importer {...props} />}
+          {modal.name === "Backup and restore" && (
+            <Vault w={w} replace={replace} fail={msg} />
+          )}
+          {modal.name === "Clear workspace" && (
+            <>
+              <p>Unsaved entries will be lost.</p>
+              <button onClick={() => replace(blank())}>Confirm clear</button>
+            </>
+          )}
+          {modal.name === "Reporting date" && (
+            <Form
+              apply={(v) =>
+                commit({ ...w, asOf: v.date, zone: v.zone }, "Date updated")
+              }
+            >
+              <Field label="As of" k="date" type="date" d={w.asOf} req />
+              <Field k="zone" label="Time zone" d={w.zone} req />
+            </Form>
+          )}
+          {modal.name === "How we calculated this" && (
+            <>
+              <h3>Recorded credits</h3>
+              <p>
+                {usd(t.gross)} gross − {usd(t.reversed)} reversed = {usd(t.net)}{" "}
+                net.
+              </p>
+              <h3>Estimated household savings</h3>
+              <p>
+                Within comparable groups, subtract {usd(t.extra)} in additional
+                spending from retained credits. Known savings {usd(t.saved)} −{" "}
+                {usd(t.fee)} in fees = {usd(t.after)}.
+              </p>
+              <p>
+                Unknown baselines and flagged groups are excluded from savings.
+                No value is assigned to unused perks. The {usd(t.check)} to
+                check is excluded.
+              </p>
+              {list.slice(0, 20).map(summaryLine)}
+            </>
+          )}
+          {mc && (
+            <>
+              <h3>
+                {mc.r.title} · {mc.status}
+              </h3>
+              <Source r={mc.r} asOf={w.asOf} />
+              {mc.events.map((e) => (
+                <button
+                  className="row"
+                  key={e.id}
+                  onClick={() => dialog("Edit activity", { e })}
+                >
+                  <span>
+                    {e.date} · {e.holder}
+                    <small>
+                      {e.type} · {e.source}
+                    </small>
+                  </span>
+                  <b>
+                    {["points", "rate", "access", "visit"].includes(mc.r.kind)
+                      ? e.amount / 100 + " units"
+                      : usd(e.amount)}
+                  </b>
+                  <ChevronRight />
+                </button>
+              ))}
+              {mc.parts.length > 1 && (
+                <p>
+                  Shared allocation by purchase ·{" "}
+                  {mc.parts.map((n) => usd(n)).join(" + ")}
+                </p>
+              )}
+              <p>
+                Expected {usd(mc.expected)} · Linked {usd(mc.net)} · Savings{" "}
+                {mc.saved === undefined ? "unknown" : usd(mc.saved)}.
+              </p>
+              {mc.due && (
+                <p>
+                  Check after {mc.due}. Resolve unclassified entries before
+                  follow-up. Statement coverage runs through{" "}
+                  {mc.a.to || "an unknown date"}.
+                </p>
+              )}
+              {mc.status === "Check statement" && (
+                <button onClick={() => dialog("Account details", { a: mc.a })}>
+                  Update coverage
+                </button>
+              )}
+              <div className="line">
+                <button
+                  className="primary"
+                  onClick={() =>
+                    entry({
+                      account: mc.a.id,
+                      rule: mc.r.id,
+                      group: mc.group,
+                      type: ["issued", "redeemed"].includes(mc.events[0].type)
+                        ? "redeemed"
+                        : "credit",
+                      amount: mc.check || undefined,
+                    })
+                  }
+                >
+                  Record resolution
+                </button>
+                <button
+                  onClick={() =>
+                    download(
+                      mc.events[0].id,
+                      plus(mc.due && mc.due > w.asOf ? mc.due : w.asOf, 1),
+                    )
+                  }
+                >
+                  Save reminder
+                </button>
+              </div>
+              <details open={mc.check > 0}>
+                <summary>Follow-up packet</summary>
+                <pre>{packet(mc)}</pre>
+                <div className="line">
+                  <button onClick={() => save(html(mc), "follow-up.html")}>
+                    Download packet
+                  </button>
+                  <button
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(packet(mc))
+                        .then(() => msg("Copied"))
+                        .catch(() => msg("Select the text above to copy."))
+                    }
+                  >
+                    Copy text
+                  </button>
+                </div>
+              </details>
+            </>
+          )}
+          {modal.name === "Check a delayed credit" && (
+            <>
+              <p>
+                1. Check enrollment, qualifying channel, transaction date and
+                any shared cap in the issuer terms.
+              </p>
+              <p>
+                2. Record the purchase and any partial postings under one group.
+                Add refunds and reversals separately.
+              </p>
+              <p>
+                3. Confirm the full waiting period and statement coverage in
+                Wallet. If money is still missing, open the group and review the
+                draft before contacting your issuer.
+              </p>
+            </>
+          )}
+          {modal.name === "December checklist" && (
+            <>
+              <p>
+                Check for an already-issued Costco card certificate, unused
+                portal balances, quarterly allowances and already-planned
+                purchases. Verify your statement cycle before assuming December
+                31 is the reset.
+              </p>
+              <Source
+                asOf={w.asOf}
+                r={rules.find((r) => r.title === "Card reward certificate")!}
+              />
+            </>
+          )}
+          {modal.name === "Issuer sources" &&
+            products.map((p) => (
+              <details key={p}>
+                <summary>{p}</summary>
+                {rules
+                  .filter((r) => r.product === p)
+                  .map((r) => (
+                    <div key={r.id}>
+                      <h3>{r.title}</h3>
+                      <Source r={r} asOf={w.asOf} />
+                    </div>
+                  ))}
+              </details>
+            ))}
+        </Modal>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

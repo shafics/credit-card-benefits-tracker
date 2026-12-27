@@ -1,0 +1,242 @@
+[
+  {
+    "csv": "2026-12-02,Monthly benefit,-25,credit,stream,Subscription,Y0_0",
+    "cents": 2500
+  },
+  {
+    "csv": "2026-12-03,Monthly benefit,-14,credit,stream,Subscription,Y0_1",
+    "cents": 1400
+  },
+  {
+    "csv": "2026-12-04,Monthly benefit,-3.25,credit,stream,Subscription,Y0_2",
+    "cents": 325
+  },
+  {
+    "csv": "2026-12-05,Monthly benefit,-1.7,credit,stream,Subscription,Y0_3",
+    "cents": 170
+  },
+  {
+    "csv": "2026-12-06,Monthly benefit,-9.99,credit,stream,Subscription,Y0_4",
+    "cents": 999
+  },
+  {
+    "csv": "2026-12-02,Monthly Merchant refund,-15,,,,N0_0",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-03,Monthly Payment,-15,,,,N0_1",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-04,Monthly Streaming statement credit,-15,,,,N0_2",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-05,Monthly Reversal,-10,,,,N0_3",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-06,Monthly Unknown,-12,credit,unknown,Subscription,N0_4",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-02,Subscription benefit,-25,credit,stream,Subscription,Y1_0",
+    "cents": 2500
+  },
+  {
+    "csv": "2026-12-03,Subscription benefit,-14,credit,stream,Subscription,Y1_1",
+    "cents": 1400
+  },
+  {
+    "csv": "2026-12-04,Subscription benefit,-3.25,credit,stream,Subscription,Y1_2",
+    "cents": 325
+  },
+  {
+    "csv": "2026-12-05,Subscription benefit,-1.7,credit,stream,Subscription,Y1_3",
+    "cents": 170
+  },
+  {
+    "csv": "2026-12-06,Subscription benefit,-9.99,credit,stream,Subscription,Y1_4",
+    "cents": 999
+  },
+  {
+    "csv": "2026-12-02,Subscription Merchant refund,-15,,,,N1_0",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-03,Subscription Payment,-15,,,,N1_1",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-04,Subscription Streaming statement credit,-15,,,,N1_2",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-05,Subscription Reversal,-10,,,,N1_3",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-06,Subscription Unknown,-12,credit,unknown,Subscription,N1_4",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-02,Streaming benefit,-25,credit,stream,Subscription,Y2_0",
+    "cents": 2500
+  },
+  {
+    "csv": "2026-12-03,Streaming benefit,-14,credit,stream,Subscription,Y2_1",
+    "cents": 1400
+  },
+  {
+    "csv": "2026-12-04,Streaming benefit,-3.25,credit,stream,Subscription,Y2_2",
+    "cents": 325
+  },
+  {
+    "csv": "2026-12-05,Streaming benefit,-1.7,credit,stream,Subscription,Y2_3",
+    "cents": 170
+  },
+  {
+    "csv": "2026-12-06,Streaming benefit,-9.99,credit,stream,Subscription,Y2_4",
+    "cents": 999
+  },
+  {
+    "csv": "2026-12-02,Streaming Merchant refund,-15,,,,N2_0",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-03,Streaming Payment,-15,,,,N2_1",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-04,Streaming Streaming statement credit,-15,,,,N2_2",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-05,Streaming Reversal,-10,,,,N2_3",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-06,Streaming Unknown,-12,credit,unknown,Subscription,N2_4",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-02,Partner benefit,-25,credit,stream,Subscription,Y3_0",
+    "cents": 2500
+  },
+  {
+    "csv": "2026-12-03,Partner benefit,-14,credit,stream,Subscription,Y3_1",
+    "cents": 1400
+  },
+  {
+    "csv": "2026-12-04,Partner benefit,-3.25,credit,stream,Subscription,Y3_2",
+    "cents": 325
+  },
+  {
+    "csv": "2026-12-05,Partner benefit,-1.7,credit,stream,Subscription,Y3_3",
+    "cents": 170
+  },
+  {
+    "csv": "2026-12-06,Partner benefit,-9.99,credit,stream,Subscription,Y3_4",
+    "cents": 999
+  },
+  {
+    "csv": "2026-12-02,Partner Merchant refund,-15,,,,N3_0",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-03,Partner Payment,-15,,,,N3_1",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-04,Partner Streaming statement credit,-15,,,,N3_2",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-05,Partner Reversal,-10,,,,N3_3",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-06,Partner Unknown,-12,credit,unknown,Subscription,N3_4",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-02,Service benefit,-25,credit,stream,Subscription,Y4_0",
+    "cents": 2500
+  },
+  {
+    "csv": "2026-12-03,Service benefit,-14,credit,stream,Subscription,Y4_1",
+    "cents": 1400
+  },
+  {
+    "csv": "2026-12-04,Service benefit,-3.25,credit,stream,Subscription,Y4_2",
+    "cents": 325
+  },
+  {
+    "csv": "2026-12-05,Service benefit,-1.7,credit,stream,Subscription,Y4_3",
+    "cents": 170
+  },
+  {
+    "csv": "2026-12-06,Service benefit,-9.99,credit,stream,Subscription,Y4_4",
+    "cents": 999
+  },
+  {
+    "csv": "2026-12-02,Service Merchant refund,-15,,,,N4_0",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-03,Service Payment,-15,,,,N4_1",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-04,Service Streaming statement credit,-15,,,,N4_2",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-05,Service Reversal,-10,,,,N4_3",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-06,Service Unknown,-12,credit,unknown,Subscription,N4_4",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-02,Provider benefit,-25,credit,stream,Subscription,Y5_0",
+    "cents": 2500
+  },
+  {
+    "csv": "2026-12-03,Provider benefit,-14,credit,stream,Subscription,Y5_1",
+    "cents": 1400
+  },
+  {
+    "csv": "2026-12-04,Provider benefit,-3.25,credit,stream,Subscription,Y5_2",
+    "cents": 325
+  },
+  {
+    "csv": "2026-12-05,Provider benefit,-1.7,credit,stream,Subscription,Y5_3",
+    "cents": 170
+  },
+  {
+    "csv": "2026-12-06,Provider benefit,-9.99,credit,stream,Subscription,Y5_4",
+    "cents": 999
+  },
+  {
+    "csv": "2026-12-02,Provider Merchant refund,-15,,,,N5_0",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-03,Provider Payment,-15,,,,N5_1",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-04,Provider Streaming statement credit,-15,,,,N5_2",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-05,Provider Reversal,-10,,,,N5_3",
+    "cents": 0
+  },
+  {
+    "csv": "2026-12-06,Provider Unknown,-12,credit,unknown,Subscription,N5_4",
+    "cents": 0
+  }
+]
