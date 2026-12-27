@@ -13,7 +13,7 @@ async function starter(p) {
   await p
     .getByLabel("US card product")
     .selectOption("Costco Anywhere Visa by Citi");
-  await p.getByLabel("Cardholders sharing").fill("Lee, Bea");
+  await p.getByLabel("Cardholders sharing").fill("Lee, Bea Test Canary");
   await click(p, "Add to wallet");
   await click(p, "Connect");
   await click(p, "Start Pro preview");
@@ -63,7 +63,7 @@ test("two devices unlock, resolve conflicts, downgrade, delete and lock without 
     expect(g.data.rows.size).toEqual(0);
     await click(p, "Lock");
     expect(g.requests.join("")).not.toContain(key);
-    expect(g.requests.join("")).not.toContain("Bea");
+    expect(g.requests.join("")).not.toContain("Bea Test Canary");
     expect(
       await p.evaluate(() => [localStorage.length, sessionStorage.length]),
     ).toEqual([0, 0]);

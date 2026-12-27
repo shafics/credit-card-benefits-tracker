@@ -27,6 +27,12 @@ For a change to a booking, first check comparability, then show original cost le
 
 The CLI stays local. For live verification direct users to https://depthfirst.dev/skills/cards#verify and distinguish a program listing from transaction eligibility. For the SimpleFIN demonstration use https://depthfirst.dev/skills/cards#bank. Only the user should link a provider, save a cloud copy or authorize an import through the app. Never ask for their setup token, sync key or bank credentials. Imported transactions require classification. A positive amount may be a payment or merchant refund. Never infer recovery from direction alone.
 
+## Review a recovery
+
+Use `node scripts/cards.cjs recovery --wallet FILE` for an authorized local wallet JSON file. Output amounts are in US cents and ROI is in percent. A documented correction needs a new statement posting and the user’s attestation of written issuer confirmation. Distinguish ordinary postings, amounts still pending, corrections and reversals. Do not describe them as verified by CardGuard or promise a particular outcome. Never infer a service cost. For a guided fictional example use https://depthfirst.dev/skills/cards#recovery-demo.
+
+Document analysis runs locally. The user must review extracted lines. A Family invitation grants access to a shared offer and spending estimates only. Never collect invitation codes, enable scheduled access, submit merchant reports, or start checkout on a user’s behalf.
+
 ## Respond
 
 For “Which credits should I check?” prioritize the next three actions requiring no new spending. For each give the verified amount, unconfirmed amount, deadline or missing dates, supporting evidence, issuer source and one action. A purchase is never proof of reimbursement. Resolve unclear row types and overlaps first. Never treat an expired allowance as money owed.

@@ -67,6 +67,7 @@ for (const name of [
   "scheduler",
   "lucide-react",
   "papaparse",
+  "fflate",
   "zod",
   "@fontsource-variable/dm-sans",
 ]) {
@@ -88,7 +89,17 @@ function zip(file, map) {
 }
 const docs = files([
   "LICENSE",
-  ...["README.md", "PRIVACY.md"].filter((x) => fs.existsSync(x)),
+  ...[
+    "README.md",
+    "PRIVACY.md",
+    "docs/documents.md",
+    "docs/family.md",
+    "docs/outcomes.md",
+    "docs/billing.md",
+    "docs/hosting.md",
+    "docs/import.md",
+    "docs/methods.md",
+  ].filter((x) => fs.existsSync(x)),
 ]);
 const samples = files([
   "examples/wallet.schema.json",
@@ -110,6 +121,7 @@ zip("cards-offline.zip", {
   ...samples,
   ...files([
     "scripts/serve.mjs",
+    "scripts/documents.mjs",
     "vercel.json",
     ...fs
       .readdirSync("dist")

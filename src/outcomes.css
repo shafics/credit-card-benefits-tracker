@@ -1,0 +1,32 @@
+.outcome-panel > .cloudgrid {
+  gap: clamp(18px, 4vw, 60px);
+}
+.outcome-panel .cloudgrid > div {
+  min-width: 0;
+}
+.outcome-panel h3 {
+  margin: 9px 0 14px;
+}
+.outcome-panel button {
+  margin-top: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.outcome-panel summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 700;
+  margin-top: 22px;
+}
+.outcome-score {
+  margin-top: 15px;
+  border-radius: 14px;
+  background: var(--mint);
+  padding: 17px;
+  overflow-wrap: anywhere;
+}
+.outcome-score b {
+  display: block;
+  color: #10413c;
+  font-size: 1.07rem;
+}

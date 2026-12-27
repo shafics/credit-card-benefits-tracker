@@ -1,3 +1,4 @@
+import { Outcomes } from "./outcomes";
 import React, { useState } from "react";
 import {
   Cloud,
@@ -13,7 +14,8 @@ import {
   RefreshCw,
   Unplug,
 } from "lucide-react";
-import { type Wallet, usd } from "./engine";
+import { transactionClass, applyMatches, bankMatch } from "./recovery";
+import { audit, type Wallet, usd } from "./engine";
 import {
   api,
   authFor,
@@ -27,12 +29,15 @@ import {
   type Listing,
 } from "./network";
 import "./connect.css";
+import { Family } from "./family";
+import { Billing } from "./billing";
+import { Users } from "lucide-react";
 
-const tabs = ["plans", "verify", "bank", "sync"] as const;
+const tabs = ["plans", "verify", "bank", "sync", "family"] as const;
 export type Tab = (typeof tabs)[number];
 export const initialTab = tabs.find((t) => t === location.hash.slice(1));
-const titles = ["Plans", "Merchants", "Bank feed", "Cloud sync"];
-const icons = [Layers3, Search, Landmark, Cloud];
+const titles = ["Plans", "Merchants", "Bank feed", "Cloud sync", "Family"];
+const icons = [Layers3, Search, Landmark, Cloud, Users];
 export function Shortcuts({ open }: { open: (t: Tab) => void }) {
   return (
     <div className="launchers">
@@ -275,7 +280,7 @@ function Plans({ session, set, open, w }: Common) {
           <ul>
             <li>Wallet, CSVs and all 10 decision tools</li>
             <li>Live partner and resort lookups</li>
-            <li>Case tracking and encrypted backup files</li>
+            <li>Document review, alerts and recovery tracking</li>
           </ul>
           <button onClick={() => open("verify")}>
             Verify a merchant <ArrowRight />
@@ -290,8 +295,9 @@ function Plans({ session, set, open, w }: Common) {
           </p>
           <ul>
             <li>Read-only SimpleFIN bank connection</li>
-            <li>Review posted transactions before import</li>
+            <li>Daily checks and suggestions you approve</li>
             <li>Encrypted cloud sync across your devices</li>
+            <li>Family planner included during preview</li>
           </ul>
           {session ? (
             <button onClick={() => open("sync")}>
@@ -397,6 +403,7 @@ function Plans({ session, set, open, w }: Common) {
           </section>
         )
       )}
+      <Billing session={session} set={set} />
     </>
   );
 }
@@ -546,7 +553,7 @@ function CloudSync({ session: s, set, open, w, enter }: Common) {
             <LockKeyhole />
             Lock
           </button>
-          {info.tier === "Pro" && (
+          {info.tier === "Pro" && !info.paid && (
             <button disabled={busy} onClick={() => F("end")}>
               {info.extended ? "End Pro" : "End preview"}
             </button>
@@ -602,6 +609,9 @@ function CloudSync({ session: s, set, open, w, enter }: Common) {
   );
 }
 function Bank({ session: s, set, w, open, commit, activity }: Common) {
+  const [agreeDaily, allowDaily] = useState(false),
+    [automatic, auto] = useState(false);
+  const cases = React.useMemo(() => audit(w).list, [w]);
   const [feed, D] = useState<Feed>(),
     [code, T] = useState(""),
     [yes, Y] = useState(false),
@@ -615,6 +625,7 @@ function Bank({ session: s, set, w, open, commit, activity }: Common) {
   const pro = s?.info.tier === "Pro" && !w.demo,
     linked = s?.info.linked;
   function show(data?: Feed) {
+    auto(false);
     D(data);
     S(new Set());
     J(0);
@@ -675,6 +686,117 @@ function Bank({ session: s, set, w, open, commit, activity }: Common) {
                   Disconnect
                 </button>
               </div>
+              {pro && (
+                <div className="cg-watch">
+                  <h3>Daily monitoring</h3>
+                  {!s.info.watch?.available ? (
+                    <p>
+                      The scheduled worker is unavailable. You can still fetch
+                      new entries manually.
+                    </p>
+                  ) : s.info.watch.enabled ? (
+                    <>
+                      <p>
+                        {s.info.watch.checked
+                          ? "Last checked " +
+                            stamp(s.info.watch.checked) +
+                            " · " +
+                            s.info.watch.changed +
+                            " new or changed entries."
+                          : "First automatic check pending."}
+                      </p>
+                      {s.info.watch.failed && (
+                        <p role="alert">
+                          Last check failed. Any saved results are older. Check
+                          your connection.
+                        </p>
+                      )}
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          run(async () => {
+                            const info = await api<Profile>("info", {
+                              auth: s.auth,
+                            });
+                            set({ ...s, info });
+                            return "Updated monitor status.";
+                          })
+                        }
+                      >
+                        Refresh monitor
+                      </button>
+                      {s.info.watch.ready && (
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              const r = await api<{
+                                status: Profile;
+                                feed: Feed;
+                              }>("watch.read", { auth: s.auth });
+                              set({ ...s, info: r.status });
+                              show(r.feed);
+                              return "Review the last scheduled check below.";
+                            })
+                          }
+                        >
+                          Review latest check
+                        </button>
+                      )}
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          run(async () => {
+                            const info = await api<Profile>("watch.off", {
+                              auth: s.auth,
+                            });
+                            set({ ...s, info });
+                            allowDaily(false);
+                            show();
+                            return "Stopped scheduled checks and removed the saved feed.";
+                          })
+                        }
+                      >
+                        Stop daily checks
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        Check linked accounts daily around 10:15 UTC, even when
+                        closed. The service needs background access. It keeps a
+                        separately encrypted copy of the link and the latest 30
+                        days of posted entries, including descriptions. It does
+                        not change your wallet.
+                      </p>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={agreeDaily}
+                          onChange={(e) => allowDaily(e.target.checked)}
+                        />
+                        Allow daily access and encrypted storage until stopped
+                        or Pro ends
+                      </label>
+                      <button
+                        disabled={busy || !agreeDaily}
+                        onClick={() =>
+                          run(async () => {
+                            const info = await api<Profile>("watch.on", {
+                              consent: true,
+                              auth: s.auth,
+                            });
+                            set({ ...s, info });
+                            return "Daily check enabled. Review results here after the next run.";
+                          })
+                        }
+                      >
+                        Start daily checks
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               {ask && (
                 <>
                   <p>
@@ -904,8 +1026,18 @@ function Bank({ session: s, set, w, open, commit, activity }: Common) {
                       Choose only rows missing from your ledger. Check previous
                       CSVs and manual entries for overlaps. Description and
                       category are preview only. Amounts are unclassified until
-                      reviewed in Activity.
+                      reviewed in Activity, unless you approve matching below.
                     </p>
+                    <label className="matchopt">
+                      <input
+                        type="checkbox"
+                        checked={automatic}
+                        onChange={(e) => auto(e.target.checked)}
+                      />
+                      Apply unique benefit matches on selected rows. Confirm the
+                      source card, date and label first. Ambiguous rows stay in
+                      review.
+                    </label>
                     <div className="line">
                       <button
                         disabled={!selected.size || busy}
@@ -921,8 +1053,22 @@ function Bank({ session: s, set, w, open, commit, activity }: Common) {
                               selected,
                             );
                             commit(
-                              { ...w, events: [...w.events, ...add] },
-                              "Imported into review. Confirm each entry.",
+                              {
+                                ...w,
+                                events: [
+                                  ...w.events,
+                                  ...applyMatches(
+                                    w,
+                                    add,
+                                    feed.accounts[idx].rows,
+                                    account,
+                                    automatic,
+                                  ),
+                                ],
+                              },
+                              automatic
+                                ? "Applied unique matches. Review the remaining entries."
+                                : "Imported into review. Confirm each entry.",
                             );
                             activity();
                           } catch (e) {
@@ -939,6 +1085,9 @@ function Bank({ session: s, set, w, open, commit, activity }: Common) {
               <div className="bankrows">
                 {!rows.length && <p>No matching posted USD activity.</p>}
                 {rows.map((t) => {
+                  const suggested = importable
+                    ? bankMatch(w, t, account, cases)
+                    : undefined;
                   const duplicate = seen.has(t.id),
                     future = t.date > w.asOf;
                   return (
@@ -959,7 +1108,14 @@ function Bank({ session: s, set, w, open, commit, activity }: Common) {
                       <span>
                         {t.label}
                         <small>
-                          {t.date}
+                          {t.date} · {transactionClass(t)}
+                          {suggested
+                            ? " · " +
+                              suggested.case.r.title +
+                              " · " +
+                              suggested.type +
+                              " match"
+                            : ""}
                           {t.mcc ? " · MCC " + t.mcc : ""}
                           {duplicate
                             ? " · Already imported"
@@ -1007,8 +1163,13 @@ export function Connect(props: Common & { tab: Tab }) {
           <ShieldCheck /> {props.session.info.tier} · Key unlocked in this tab
         </p>
       )}
-      {tab === "verify" ? (
-        <Merchant />
+      {tab === "family" ? (
+        <Family {...props} />
+      ) : tab === "verify" ? (
+        <>
+          <Merchant />
+          <Outcomes {...props} />
+        </>
       ) : tab === "bank" ? (
         <Bank {...props} />
       ) : tab === "sync" ? (

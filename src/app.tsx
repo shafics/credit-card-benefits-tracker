@@ -61,9 +61,11 @@ import {
 } from "./forms";
 import "./style.css";
 import "./guard.css";
-import { Cloud } from "lucide-react";
+import { Cloud, ScanText, BadgeDollarSign } from "lucide-react";
+import { RecoveryView, AlertBell } from "./review";
+import { Documents } from "./documents";
 import { Connect, initialTab, type Tab } from "./connect";
-import type { Session } from "./network";
+import { api, type Profile, type Session } from "./network";
 import { Welcome, Casebook, Planner, fromPurchase, type Focus } from "./whatif";
 import { tools } from "./decisions";
 import { FolderOpen, SlidersHorizontal } from "lucide-react";
@@ -77,6 +79,8 @@ const pages = [
   "What if",
   "Cases",
   "Connect",
+  "Recovery",
+  "Documents",
 ];
 const navIcons = [
   Layers3,
@@ -87,6 +91,8 @@ const navIcons = [
   SlidersHorizontal,
   FolderOpen,
   Cloud,
+  BadgeDollarSign,
+  ScanText,
 ];
 function Logo() {
   return (
@@ -375,23 +381,27 @@ function App() {
   const epoch = useRef(0),
     now = epoch.current;
   const [w, W] = useState<Wallet>(() =>
-      location.hash === "#demo" ? demo() : blank(),
+      ["#demo", "#recovery-demo"].includes(location.hash) ? demo() : blank(),
     ),
     [focus, focusOn] = useState<Focus>(() => ({
       key: location.hash.slice(1) || "all",
     })),
     [turn, move] = useState(0),
     [page, P] = useState(() =>
-      initialTab
-        ? 7
-        : location.hash === "#renewal"
-          ? 3
-          : location.hash === "#cases"
-            ? 6
-            : tools.some((t) => t.id === location.hash.slice(1)) ||
-                location.hash === "#directory"
-              ? 5
-              : 0,
+      location.hash === "#documents"
+        ? 9
+        : ["#recovery", "#recovery-demo"].includes(location.hash)
+          ? 8
+          : initialTab
+            ? 7
+            : location.hash === "#renewal"
+              ? 3
+              : location.hash === "#cases"
+                ? 6
+                : tools.some((t) => t.id === location.hash.slice(1)) ||
+                    location.hash === "#directory"
+                  ? 5
+                  : 0,
     ),
     [modal, M] = useState<D>(),
     [message, msg] = useState(""),
@@ -399,6 +409,24 @@ function App() {
     [filter, F] = useState("All"),
     [shown, S] = useState(20);
   const { list, totals: t, spent, reserved } = useMemo(() => audit(w), [w]);
+  useEffect(() => {
+    if (!session?.info.watch?.enabled) return;
+    let live = true;
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      try {
+        const info = await api<Profile>("info", { auth: session.auth });
+        if (live)
+          connect((cur) => (cur === session ? { ...session, info } : cur));
+      } catch {
+        /* A manual refresh shows provider errors without discarding the local wallet. */
+      }
+    }, 300000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [session]);
   const home = !w.accounts.length && !page;
   const dialog = (name: string, opts: Partial<D> = {}) => {
     msg("");
@@ -422,6 +450,15 @@ function App() {
     focusOn(f);
     move((n) => n + 1);
     go(5);
+  }
+  function exploreRecovery() {
+    if (w.accounts.length || w.scenarios?.length || session || undo.length) {
+      window.open(location.pathname + "#recovery-demo", "_blank", "noopener");
+      return;
+    }
+    replace(demo());
+    go(8);
+    history.replaceState(null, "", location.pathname + "#recovery-demo");
   }
   function replace(n: Wallet) {
     connect(undefined);
@@ -451,7 +488,7 @@ function App() {
       go(2);
       dialog("Import statement");
     } else {
-      if (n.accounts.length && !w.accounts.length) go(1);
+      if (n.accounts.length && !w.accounts.length && page !== 9) go(1);
       else close();
       msg(text);
     }
@@ -573,7 +610,7 @@ function App() {
             <Logo />
           </button>
           <nav aria-label="Workspace">
-            {[0, 1, 2, 5, 6, 3, 7, 4].map((i) => {
+            {[0, 1, 2, 5, 6, 8, 9, 3, 7, 4].map((i) => {
               const s = pages[i];
               let Icon = navIcons[i];
               return (
@@ -636,8 +673,21 @@ function App() {
           </div>
         )}
         {!modal && notice}
+        {(!!w.accounts.length || !!w.scenarios?.length || !!session) && (
+          <AlertBell
+            key={w.demo ? "sample" : "real"}
+            w={w}
+            checking={
+              session?.info.watch?.changed ? session.info.watch.checked : 0
+            }
+            onOpen={() => go(8)}
+            bank={() => access("bank")}
+          />
+        )}
         {home ? (
           <Welcome
+            exploreRecovery={exploreRecovery}
+            documents={() => go(9)}
             openTools={access}
             launch={launch}
             restore={() => dialog("Backup and restore")}
@@ -674,6 +724,25 @@ function App() {
                 )}
               </div>
             </div>
+            {page === 8 && (
+              <RecoveryView
+                w={w}
+                commit={commit}
+                open={open}
+                go={go}
+                start={exploreRecovery}
+                bank={() => access("bank")}
+              />
+            )}
+            {page === 9 && (
+              <Documents
+                w={w}
+                commit={commit}
+                add={() => add()}
+                go={go}
+                launch={launch}
+              />
+            )}
             {page === 0 && (
               <>
                 {w.scenarios
@@ -694,6 +763,7 @@ function App() {
                       <ChevronRight />
                     </button>
                   ))}
+
                 <section className="metrics">
                   {[
                     ["Net credits", t.net],
@@ -1101,8 +1171,12 @@ function App() {
                     This tab holds your wallet until you refresh or close it.
                     Back up first. Optional cloud sync sends an encrypted copy.
                     A bank link lets the server read SimpleFIN data on request.
-                    Live lists send only the program name. Hosting providers can
-                    see normal request metadata.
+                    With separate consent, daily monitoring stores a
+                    server-readable encrypted feed. The shared Family plan and
+                    merchant reports are outside your encrypted wallet.
+                    Documents stay in this tab unless you add selected rows and
+                    upload the wallet. Live lists send only the program name.
+                    Hosting providers can see normal request metadata.
                   </p>
                   <p>
                     Clearing removes this tab’s wallet, undo history and
@@ -1332,6 +1406,9 @@ function App() {
                 >
                   Record resolution
                 </button>
+                {!!mc.check && (
+                  <button onClick={() => go(8)}>Track in Recovery</button>
+                )}
                 <button
                   onClick={() =>
                     download(

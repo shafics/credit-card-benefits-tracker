@@ -1,3 +1,4 @@
+import { recoverySummary } from "./recovery";
 import { tools, defaults, calculate } from "./decisions";
 import fs from "node:fs";
 import { schema, brief, audit, day, catalogSchema, products } from "./engine";
@@ -47,7 +48,7 @@ function run() {
       products: new Set(list.map((x) => x.product)).size,
     });
   }
-  if (!["demo", "audit", "report"].includes(args[0])) throw Error();
+  if (!["demo", "audit", "report", "recovery"].includes(args[0])) throw Error();
   const w =
     args[0] === "demo"
       ? demo()
@@ -70,6 +71,23 @@ function run() {
     );
   }
   schema.parse(w);
+  if (args[0] === "recovery") {
+    const { cases, ...totals } = recoverySummary(w);
+    return JSON.stringify(
+      {
+        asOf: w.asOf,
+        units: "USD cents except roi in percent",
+        ...totals,
+        cases: cases.map(({ state, recovered, gap }) => ({
+          state,
+          recovered,
+          gap,
+        })),
+      },
+      null,
+      2,
+    );
+  }
   if (args[0] === "report") {
     let list = audit(w).list,
       c = option("--case")
@@ -84,7 +102,7 @@ try {
   console.log(run());
 } catch {
   console.error(
-    "Check the wallet schema, USD CSV, dates, account or case. Commands: tools | scenario rebook [--input FILE] | demo | audit --wallet FILE [--csv FILE] | validate FILE | report --wallet FILE --case N",
+    "Check the wallet schema, USD CSV, dates, account or case. Commands: tools | scenario rebook [--input FILE] | demo | audit --wallet FILE [--csv FILE] | recovery --wallet FILE | validate FILE | report --wallet FILE --case N",
   );
   process.exitCode = 2;
 }

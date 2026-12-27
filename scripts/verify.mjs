@@ -52,6 +52,22 @@ for (const folder of [
     }),
   );
   assert.equal(plan.headline, "$220 worse");
+  const outcomes = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        "cards.cjs",
+        "recovery",
+        "--wallet",
+        "examples/household.json",
+        "--csv",
+        "examples/activity.csv",
+      ],
+      { cwd: base + folder },
+    ),
+  );
+  assert.equal(outcomes.recovered, 0);
+  assert.equal(outcomes.posted, 11500);
   assert.equal(data.totals.after, -6800);
   assert.equal(data.totals.check, 1000);
 }

@@ -1,0 +1,34 @@
+.cg-billing .cg-prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+.cg-billing .cg-prices > div {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.cg-billing .cg-prices strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.connect .panel .cg-prices p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.cg-billing .cg-sandbox {
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--mint);
+  padding: 14px 16px;
+  font-size: 15px;
+}
+@media (max-width: 740px) {
+  .cg-billing .cg-prices {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .cg-billing .cg-prices > div {
+    padding-top: 12px;
+  }
+}

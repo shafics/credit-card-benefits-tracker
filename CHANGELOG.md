@@ -1,4 +1,21 @@
-# CardGuard v1.2.0
+# CardGuard v2.0.0
+
+[Open CardGuard](https://depthfirst.dev/skills/cards) · [Interactive recovery demo](https://depthfirst.dev/skills/cards#recovery-demo) · [Documentation](https://github.com/shafics/credit-card-benefits-tracker#readme)
+
+All ten decision calculators remain free and work without an account. Back up a wallet before refreshing. Existing v1 backups are supported.
+
+1. Track overdue credits through contact, issuer response and reversal. Approve exact bank matches, leaving uncertain rows for review.
+2. Opt into daily read-only bank monitoring. Stop at any time to delete the saved feed.
+3. Look up or contribute merchant results by benefit, branch and channel. Rates require 20 recent reporting keys.
+4. Coordinate a shared offer across two separate wallets with private invitations and revocation.
+5. Compare Free, Pro and Family. The 30-day preview needs no card. Stripe checkout and subscription lifecycle support are test-only. Production does not charge users.
+6. Review receipts, statements and hotel bills locally. Confirm extracted entries before using them.
+7. Review follow-up reminders, upcoming deadlines and bank changes. Optional browser alerts are generic and limited to an open tab.
+8. Compare retained, user-attested corrections against service cost, export a monthly summary and review the same totals from the CLI.
+
+The four release archives and SHA256SUMS.txt cover local tools. Online services require the hosted app. [Privacy and deletion](https://github.com/shafics/credit-card-benefits-tracker/blob/main/PRIVACY.md)
+
+## v1.2.0
 
 [Open CardGuard](https://depthfirst.dev/skills/cards) · [Bank demo](https://depthfirst.dev/skills/cards#bank) · [Verify a merchant](https://depthfirst.dev/skills/cards#verify) · [Plans](https://depthfirst.dev/skills/cards#plans)
 

@@ -1,3 +1,7 @@
+import { billingInfo, billingAction } from "./billing.mjs";
+import { family } from "./family.mjs";
+import { removeOutcomes, outcomes } from "./outcomes.mjs";
+import { scheduleStatus, monitorAction, removeJob } from "./monitor.mjs";
 import {
   createCipheriv,
   createDecipheriv,
@@ -20,7 +24,7 @@ const cooldown = 3600000;
 
 // The client's opaque bearer is independent of the local wallet encryption key.
 // Its lookup digest is all we need to find state. Provider secrets are sealed separately.
-function protect(secret, access) {
+export function protect(secret, access) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", Buffer.from(secret, "hex"), iv);
   return Buffer.concat([
@@ -30,7 +34,7 @@ function protect(secret, access) {
     cipher.getAuthTag(),
   ]).toString("base64");
 }
-function unprotect(secret, packed) {
+export function unprotect(secret, packed) {
   const b = Buffer.from(packed, "base64");
   const d = createDecipheriv(
     "aes-256-gcm",
@@ -47,7 +51,8 @@ export function entitlement(record, now, reference = "", grants = {}) {
   const extended = Number.isSafeInteger(grant) && grant > record.created + ttl;
   const expires = extended ? grant : record.created + ttl;
   const pro = !record.ended && expires > now;
-  return {
+  return billingInfo(record, now, {
+    watch: scheduleStatus(record),
     reference,
     extended,
     tier: pro ? "Pro" : "Free",
@@ -56,7 +61,7 @@ export function entitlement(record, now, reference = "", grants = {}) {
     refreshAt: record.last ? record.last + cooldown : 0,
     updated: record.updated || 0,
     revision: record.revision || "",
-  };
+  });
 }
 export function service(store, request = fetch, clock = Date.now, grants = {}) {
   const cache = new Map();
@@ -112,6 +117,40 @@ export function service(store, request = fetch, clock = Date.now, grants = {}) {
       return info();
     };
     if (op === "info") return info();
+    if (typeof op === "string" && op.startsWith("billing."))
+      return billingAction({ body, record: r, path, save, request, now });
+    if (
+      (op === "end" || op === "delete") &&
+      (info().paid || (info().billing.enabled && info().billing.blocked))
+    )
+      throw new Problem(
+        409,
+        "Manage your subscription in Plans before ending access.",
+      );
+    const fc = {
+      store,
+      path,
+      found,
+      now,
+      reference,
+      entitlement: (record, ref) => entitlement(record, now, ref, grants),
+    };
+    if (op === "family") return family({ ...fc, body });
+    if (op === "outcomes")
+      return outcomes({ store, body, reference, now, r, save });
+    if (typeof op === "string" && op.startsWith("watch."))
+      return monitorAction({
+        store,
+        path,
+        r,
+        body,
+        auth,
+        reference,
+        protect,
+        unprotect,
+        save,
+        info,
+      });
     if (op === "pull") {
       requireThat(r.blob, 404, "No snapshot has been uploaded yet.");
       return { ...info(), blob: r.blob };
@@ -122,14 +161,26 @@ export function service(store, request = fetch, clock = Date.now, grants = {}) {
         409,
         conflict,
       );
+      if (r.joined)
+        await family({
+          ...fc,
+          body: { action: "disconnect", confirm: true },
+          deleting: true,
+        });
+      if (r.reports) await removeOutcomes(store, r, reference);
       await store.erase(path, etag);
+      if (r.watch) await removeJob(store, path);
       return { deleted: true };
     }
     if (op === "unlink" || op === "end") {
+      const hadJob = !!r.watch;
+      delete r.watch;
       delete r.bank;
       delete r.last;
       if (op === "end") r.ended = true;
-      return save();
+      const result = await save();
+      if (hadJob) await removeJob(store, path);
+      return result;
     }
     requireThat(
       info().tier === "Pro",

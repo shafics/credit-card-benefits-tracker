@@ -4,6 +4,10 @@
   "buildCommand": "npm run build",
   "rewrites": [
     {
+      "source": "/skills/cards/billing/webhook",
+      "destination": "/api/billing"
+    },
+    {
       "source": "/skills/cards/api",
       "destination": "/api/cardguard"
     },
@@ -46,5 +50,16 @@
         }
       ]
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/monitor",
+      "schedule": "15 10 * * *"
+    }
+  ],
+  "functions": {
+    "api/monitor.js": {
+      "maxDuration": 60
+    }
+  }
 }

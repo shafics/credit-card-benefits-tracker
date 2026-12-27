@@ -20,7 +20,7 @@
   width: 17px;
 }
 nav .access {
-  background: #e1f4ec;
+  background: white;
   color: #005444;
 }
 nav [aria-current="page"].access,
@@ -223,5 +223,40 @@ nav [aria-current="page"].access,
   }
   header nav button {
     font-size: 12px;
+  }
+}
+@media (min-width: 891px) {
+  header .wrap nav button {
+    padding: 8px 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1100px) {
+  header .wrap nav {
+    order: 5;
+    width: 100%;
+    margin-bottom: 9px;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 890px) {
+  header .wrap nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  header .wrap nav button {
+    padding: 5px 0;
+    min-height: 38px;
+    letter-spacing: -0.025em;
+    font-size: clamp(10px, 2.8vw, 14px);
+  }
+  .switcher {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  }
+  .switcher button {
+    padding: 8px 3px;
+    gap: 4px;
   }
 }

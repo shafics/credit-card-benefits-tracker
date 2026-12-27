@@ -2,7 +2,7 @@
   "name": "credit-card-benefits-tracker",
   "private": true,
   "type": "module",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "license": "MIT",
   "engines": {
     "node": ">=24"

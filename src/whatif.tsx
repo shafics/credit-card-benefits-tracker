@@ -305,6 +305,8 @@ function Cards({ launch }: { launch: Launch }) {
   );
 }
 export function Welcome({
+  exploreRecovery,
+  documents,
   openTools,
   start,
   upload,
@@ -312,6 +314,8 @@ export function Welcome({
   launch,
   restore,
 }: {
+  exploreRecovery: () => void;
+  documents: () => void;
   openTools: (t: Tab) => void;
   start: () => void;
   upload: () => void;
@@ -437,6 +441,20 @@ export function Welcome({
         </section>
       </section>
       <Shortcuts open={openTools} />
+      <div className="launchers">
+        <button onClick={exploreRecovery}>
+          <ShieldCheck />
+          Try a $10 recovery <ArrowRight />
+        </button>
+        <button onClick={documents}>
+          <FileUp />
+          Read a document <ArrowRight />
+        </button>
+        <button onClick={() => openTools("family")}>
+          <Users />
+          Plan together <ArrowRight />
+        </button>
+      </div>
       <section className="demolink">
         <div className="line">
           <span className="stamp">

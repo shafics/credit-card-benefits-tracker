@@ -2,6 +2,17 @@ import { seal, openVault } from "./backup";
 import type { Wallet, Entry } from "./engine";
 export type Profile = {
   tier: "Free" | "Pro";
+  family?: boolean;
+  paid?: boolean;
+  watch?: {
+    available: boolean;
+    enabled: boolean;
+    ready: boolean;
+    checked: number;
+    failed: boolean;
+    total: number;
+    changed: number;
+  };
   reference: string;
   extended: boolean;
   expires: number;

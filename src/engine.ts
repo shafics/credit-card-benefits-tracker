@@ -1,6 +1,6 @@
 import { z } from "zod";
 import catalog from "../catalog.json" with { type: "json" };
-export const version = "1.2.0";
+export const version = "2.0.0";
 export const day = z.iso.date();
 export const money = z.int().min(0).max(9999999999);
 const name = z
@@ -141,6 +141,27 @@ export const scenario = z
   })
   .strict();
 export type Scenario = z.infer<typeof scenario>;
+const recovery = z
+  .object({
+    purchase: key,
+    prior: z.array(key).max(20000),
+    opened: day,
+    initial: money,
+    expected: money,
+    contacted: day.optional(),
+    declined: day.optional(),
+    proof: z
+      .object({
+        date: day,
+        credit: key,
+        amount: money,
+        method: z.enum(["Secure message", "Letter", "Case decision"]),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+export type Recovery = z.infer<typeof recovery>;
 export const schema = z
   .object({
     v: z.literal(1),
@@ -159,6 +180,8 @@ export const schema = z
     demo: z.boolean(),
     accounts: z.array(account).max(40),
     events: z.array(entry).max(20000),
+    recovery: z.array(recovery).max(400).optional(),
+    subscriptionPaid: money.optional(),
     scenarios: z.array(scenario).max(100).optional(),
     changes: z.array(z.string().max(120)).max(100),
   })
@@ -171,6 +194,8 @@ export const schema = z
           "Check unique IDs, account, holder, benefit and coverage dates.",
       });
     if (
+      new Set(w.recovery?.map((x) => x.purchase)).size !==
+        (w.recovery?.length || 0) ||
       new Set(w.scenarios?.map((s) => s.id)).size !==
         (w.scenarios?.length || 0) ||
       new Set(w.accounts.map((a) => a.id)).size !== w.accounts.length ||

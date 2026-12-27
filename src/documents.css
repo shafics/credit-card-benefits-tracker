@@ -1,0 +1,95 @@
+.cgdocs .doclayout {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: start;
+  gap: 20px;
+}
+.cgdocs .docdrop {
+  display: grid;
+  gap: 5px;
+  background: var(--paper);
+  border: 1px dashed #84a79a;
+  padding: 16px;
+  border-radius: 12px;
+}
+.cgdocs .docdrop span,
+.cgdocs .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cgdocs input[type="file"] {
+  padding: 8px;
+  height: auto;
+}
+.cgdocs textarea {
+  resize: vertical;
+  font: 15px/1.5 monospace;
+  color: var(--ink);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #a6bdb5;
+}
+.cgdocs .docrow {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.cgdocs .docrow .check {
+  margin: 0;
+}
+.cgdocs .docpair {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 10px;
+}
+.cgdocs .docrow label {
+  margin: 4px 0;
+}
+.cgdocs .docamount {
+  font-size: 36px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+.cgdocs .docmetric {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+}
+.cgdocs .docgap {
+  border-radius: 12px;
+  padding: 15px;
+  background: var(--mint);
+  margin-top: 12px;
+}
+.cgdocs .docgap b {
+  font-size: 20px;
+}
+.cgdocs small {
+  margin-top: 8px;
+}
+.cgdocs p {
+  margin: 12px 0;
+}
+.cgdocs h3 {
+  margin-top: 7px;
+}
+.cgdocs input[type="date"] {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .cgdocs .doclayout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 440px) {
+  .cgdocs .docpair {
+    grid-template-columns: 1fr;
+  }
+  .cgdocs .docdrop {
+    padding: 10px;
+  }
+}

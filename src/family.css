@@ -1,0 +1,28 @@
+.family-panel > .between {
+  margin: 0 0 16px;
+}
+.family-panel > .between .eyebrow {
+  margin: 0;
+}
+.family-panel .family-figures {
+  margin: 18px 0;
+}
+.family-figures > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.family-figures span {
+  font-size: 15px;
+  color: var(--dim);
+}
+.family-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.family-panel button {
+  overflow-wrap: anywhere;
+}

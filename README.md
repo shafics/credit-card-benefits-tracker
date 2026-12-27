@@ -2,29 +2,39 @@
 
 **Could an $80 price drop cost you $220?** A fictional $600 prepaid stay received a $300 credit. The same room is now $520. If canceling reverses the old credit and the replacement earns nothing, you'd pay $520 instead of $300. If a fresh $300 credit applies, you'd pay $220 and save $80.
 
-[Try the calculator](https://depthfirst.dev/skills/cards) · [Explore a household](https://depthfirst.dev/skills/cards#demo) · [Download the offline app, CLI and agent skill](https://github.com/shafics/credit-card-benefits-tracker/releases/tag/v1.2.0)
+[Try the calculator](https://depthfirst.dev/skills/cards) · [Explore a household](https://depthfirst.dev/skills/cards#demo) · [Download the offline app, CLI and agent skill](https://github.com/shafics/credit-card-benefits-tracker/releases/tag/v2.0.0)
 
 ![CardGuard with an editable hotel price and credit comparison](docs/preview.png)
 
-## New in v1.2
+## CardGuard v2.0
 
-[Verify a merchant](https://depthfirst.dev/skills/cards#verify) · [Try the bank feed](https://depthfirst.dev/skills/cards#bank) · [Plans](https://depthfirst.dev/skills/cards#plans) · [Sync](https://depthfirst.dev/skills/cards#sync)
+[Follow a $10 correction](https://depthfirst.dev/skills/cards#recovery-demo) · [Review a document](https://depthfirst.dev/skills/cards#documents) · [Merchant checks](https://depthfirst.dev/skills/cards#verify) · [Bank demo](https://depthfirst.dev/skills/cards#bank) · [Plans](https://depthfirst.dev/skills/cards#plans)
 
-| Feature | Free | Pro |
-| --- | --- | --- |
-| Wallet, CSV import, ten decision tools, saved cases and encrypted file backups | Included | Included |
-| Live Hilton Aspire property list and US Amex Gold dining partners | Included | Included |
-| Live SimpleFIN demo with fictional accounts | Included | Included |
-| Read-only SimpleFIN Bridge link and selected transaction import | — | Included |
-| Encrypted cloud snapshot across devices | — | Included |
-| After Pro ends | Download or delete your existing snapshot | — |
+Try **Track missing credit → I contacted the issuer → Simulate $10 posting** in the fictional example. The dashboard still shows $0 in documented corrections. Confirm the secure message to see $10, then simulate a reversal. The case reopens and the total returns to $0.
 
-Pro opens with a 30-day preview. The proposed annual price is $49. No checkout, automatic renewal or CardGuard charges. SimpleFIN is a separate provider and can have its own fee.
+| What you can do | Free | Pro | Family |
+| --- | --- | --- | --- |
+| All ten calculators, wallet, CSV import, backups and saved decisions | Yes | Yes | Yes |
+| [Local review of a receipt, statement or hotel bill](docs/documents.md) | Yes | Yes | Yes |
+| Missing credit tracking, ordinary postings, documented corrections and downloadable monthly summary | Yes | Yes | Yes |
+| In-app reminders and optional browser alerts while open | Yes | Yes | Yes |
+| Issuer directory checks and live fictional SimpleFIN demo | Yes | Yes | Yes |
+| [Opt-in merchant outcomes](docs/outcomes.md) | With a key | Yes | Yes |
+| Bank link, scheduled feed, match suggestions and encrypted cloud snapshot | — | Yes | Yes |
+| [Two-person shared offer planner](docs/family.md) | Join by invitation | Join by invitation | Host or join |
+
+Pro and Family are included in the 30-day preview. Planned annual prices are $49 and $79 respectively. The public app has **no paid checkout or automatic renewal**. [Stripe test setup](docs/billing.md) is limited to separately configured test environments. SimpleFIN is a separate provider and can have its own fee.
+
+**What counts as recovered?** A new statement credit must be linked to the case after recorded contact. You must attest to the issuer’s written correction. CardGuard cannot independently validate the correspondence. The documented amount is already in net posted credits. Never add the two totals. Reversals or changed evidence can remove it. Compare documented amounts with your actual service cost in Recovery. For reliable results update the statement coverage and reporting date, and save a backup before closing your tab.
+
+**Optional monitoring.** In Bank feed, grant daily access separately. A scheduled check keeps the latest encrypted feed on the server. You decide which entries to import. Approving matching applies only unambiguous candidates. Other rows need review. The background check never edits a wallet. Keep CardGuard open to receive browser alerts or export a calendar reminder for use outside the app. In Merchants, reported outcomes require at least 20 distinct reporting keys within 90 days. They are self-reports and do not determine eligibility.
+
+### Connect only what you need
 
 1. In **Connect → Merchants**, choose the benefit, enter a property such as Conrad Orlando, and check the list. The dated link shows the source. Your search stays in your browser. Confirm the actual rate, location, billing channel and eligibility separately.
 2. In **Connect → Bank feed**, load the provider demo. To use personal data, exit any wallet example and add your destination card under **Wallet**.
 3. Open **Connect → Plans** and save the generated private sync key in your password manager. Activate Pro. This creates a record only. Anyone with the key can access the connection, so never paste it in chat or a support ticket. There is no key recovery.
-4. To connect a bank, authorize only the needed accounts at [SimpleFIN Bridge](https://bridge.simplefin.org/simplefin/create). Enter the one-time token only in **Bank feed** on the hosted site. Review consent and link. Fetch transactions, choose a source and destination and select rows. Only reviewed selections enter **Activity** as unclassified entries. Reconcile earlier CSV and manual activity before import.
+4. To connect a bank, authorize only the needed accounts at [SimpleFIN Bridge](https://bridge.simplefin.org/simplefin/create). Enter the one-time token only in **Bank feed** on the hosted site. Review consent and link. Fetch transactions, choose a source and destination and select rows. Selected rows enter **Activity** unclassified unless you explicitly approve a unique suggested match. Reconcile earlier CSV and manual activity before import.
 5. Use **Cloud sync → Save to cloud** to send an encrypted snapshot. On another device, unlock with your key under **Plans**, then **Load preview → Replace local wallet**. Back up any local changes first. An old tab cannot overwrite a newer snapshot. There is no background merge.
 6. Use **Bank feed → Disconnect** and revoke the external grant in SimpleFIN. **Cloud sync → Delete cloud data** deletes CardGuard's hosted record and link. **Privacy → Clear workspace** clears this tab.
 
@@ -104,6 +114,7 @@ Use `npm run package` to regenerate the release artifacts. [Verification notes](
 ```sh
 node dist/cli/cards.cjs demo --as-of 2026-12-26 --json
 node dist/cli/cards.cjs audit --wallet examples/household.json --csv examples/activity.csv --json
+node dist/cli/cards.cjs recovery --wallet examples/household.json --csv examples/activity.csv
 node dist/cli/cards.cjs report --wallet examples/household.json --csv examples/activity.csv --case 3 > follow-up.html
 node dist/cli/cards.cjs validate catalog.json
 node dist/cli/cards.cjs tools
