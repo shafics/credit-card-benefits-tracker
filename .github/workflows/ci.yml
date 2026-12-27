@@ -5,7 +5,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    # Playwright 1.57.0 Noble matches the lockfile. No browser downloads at test time.
+    container:
+      image: mcr.microsoft.com/playwright@sha256:3bed4b1a12f2338642f3d8cba28e291deef3c66bd4a964bbeb3e57bbff511dbd
+      options: --ipc=host
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -15,11 +19,10 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run typecheck && npm run lint && npm run build && npm run verify:catalog && npm test && npm run benchmark && npm run verify
-      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
   release:
     needs: check
-    if: github.event_name == 'push' && github.repository == 'shafics/credit-card-benefits-tracker' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Card Benefits v1.0.0'
+    if: github.event_name == 'push' && github.repository == 'shafics/credit-card-benefits-tracker' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Verify v1.0.0 with preinstalled browsers'
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -35,4 +38,9 @@ jobs:
       - name: Publish the tested commit and files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v1.0.0 release/* --target "$GITHUB_SHA" --title "Card Benefits v1.0.0" --notes-file CHANGELOG.md
+        run: |
+          if gh release view v1.0.0 > /dev/null 2>&1; then
+            echo "Release already exists. Preserving its original tag and assets."
+            exit 0
+          fi
+          gh release create v1.0.0 release/* --target "$GITHUB_SHA" --title "Card Benefits v1.0.0" --notes-file CHANGELOG.md
