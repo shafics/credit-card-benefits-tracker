@@ -165,6 +165,10 @@ test("personal setup, certificate, calendar, custom benefit, backup and restore"
 });
 test("keyboard, layout and accessibility", async ({ page: p }) => {
   await p.goto(url);
+  // The deferred React entry can commit after the load event in WebKit.
+  // Only start the keyboard walk after the actual controls are present.
+  await expect(btn(p, "depthfirst. CardGuard home")).toBeVisible();
+  await expect(btn(p, "Check my cards")).toBeEnabled();
   await p.keyboard.press("Tab");
   await expect(btn(p, "depthfirst. CardGuard home")).toBeFocused();
   for (const name of [

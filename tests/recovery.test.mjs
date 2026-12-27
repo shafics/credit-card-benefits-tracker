@@ -60,6 +60,10 @@ test("recovery needs a new posting, contact and an explicit issuer decision", ()
   posting.source = "statement";
   w.events.push({ ...posting, id: "reversal1", type: "reversal" });
   const after = recoverySummary(w);
+  assert.equal(
+    alerts(w).find((a) => a.reason === "Reopened after reversal").when,
+    w.asOf,
+  );
   assert.deepEqual(
     [after.recovered, after.net, after.roi, after.cases[0].state],
     [0, -500, -100, "Reopened after reversal"],

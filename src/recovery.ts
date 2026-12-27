@@ -246,9 +246,12 @@ export function alerts(w: Wallet, asOf = w.demo ? w.asOf : localDay(w.zone)) {
     page: number;
   }[] = [];
   for (const item of outcomesFor(w, list)) {
-    const due = item.record.contacted
-      ? plus(item.record.contacted, 7)
-      : item.record.opened;
+    const due =
+      item.reversed || item.uncertain
+        ? w.asOf
+        : item.record.contacted
+          ? plus(item.record.contacted, 7)
+          : item.record.opened;
     if (
       item.state === "Reopened after reversal" ||
       item.uncertain ||
