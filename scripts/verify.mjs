@@ -46,6 +46,12 @@ for (const folder of [
       { cwd: base + folder },
     ),
   );
+  const plan = JSON.parse(
+    execFileSync(process.execPath, ["cards.cjs", "scenario", "rebook"], {
+      cwd: base + folder,
+    }),
+  );
+  assert.equal(plan.headline, "$220 worse");
   assert.equal(data.totals.after, -6800);
   assert.equal(data.totals.check, 1000);
 }

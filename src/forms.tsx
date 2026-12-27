@@ -269,6 +269,13 @@ export function BenefitForm({
           ...r,
           active: v.active || undefined,
           days: d,
+          ...(!r?.url
+            ? {
+                threshold: v.threshold ? cents(v.threshold) : undefined,
+                thresholdMode: v.thresholdMode as Rule["thresholdMode"],
+                lagAnchor: v.lagAnchor as Rule["lagAnchor"],
+              }
+            : {}),
           start: v.start || undefined,
           until: v.until || undefined,
           length: v.length ? Number(v.length) : undefined,
@@ -302,11 +309,41 @@ export function BenefitForm({
       )}
       {r && <p>{r.note}</p>}
       {!r?.url && (
-        <Field
-          k="cap"
-          label="Maximum monetary value ($)"
-          d={r ? r.cap / 100 : ""}
-        />
+        <>
+          <Field
+            k="cap"
+            label="Maximum monetary value ($)"
+            d={r ? r.cap / 100 : ""}
+          />
+          <Field
+            k="threshold"
+            label="Minimum qualifying spend ($)"
+            hint="Optional for cash credits"
+            d={r?.threshold ? r.threshold / 100 : ""}
+          />
+          <Select
+            k="thresholdMode"
+            label="Spend requirement"
+            items={[
+              ["combined", "Combined in one purchase group"],
+              ["single", "One qualifying charge"],
+            ]}
+            d={r?.thresholdMode}
+          />
+          <Select
+            k="lagAnchor"
+            label="Start counting the posting window from"
+            items={[
+              ["purchase", "Last purchase in the group"],
+              ["expiry", "Offer expiry (last usable date)"],
+            ]}
+            d={r?.lagAnchor}
+          />
+          <small>
+            Use the same group name for split purchases. Leave the window blank
+            when unknown.
+          </small>
+        </>
       )}
       <Select
         label="Allowance shared by"
@@ -771,7 +808,8 @@ export function Vault({
       {ready && (
         <>
           <p>
-            {ready.demo ? "Example" : "Private"} · {ready.accounts.length}{" "}
+            {ready.demo ? "Example" : "Private"} ·{" "}
+            {ready.scenarios?.length || 0} saved cases · {ready.accounts.length}{" "}
             accounts · {ready.events.length} entries. Restoring replaces this
             workspace.
           </p>

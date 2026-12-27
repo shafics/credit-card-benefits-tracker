@@ -1,3 +1,4 @@
+import { tools, defaults, calculate } from "./decisions";
 import fs from "node:fs";
 import { schema, brief, audit, day, catalogSchema, products } from "./engine";
 import { demo, parseRows, html } from "./io";
@@ -9,6 +10,36 @@ function read(path?: string) {
   return fs.readFileSync(path, "utf8");
 }
 function run() {
+  if (args[0] === "scenario") {
+    const tool = tools.find((t) => t.id === args[1]);
+    if (
+      !tool ||
+      (args.length !== 2 &&
+        (args.length !== 4 || args[2] !== "--input" || !args[3]))
+    )
+      throw Error();
+    let input = option("--input")
+      ? JSON.parse(read(option("--input")))
+      : defaults(tool);
+    if (Object.keys(input).some((k) => !tool.fields.find((f) => f.key === k)))
+      throw Error();
+    return JSON.stringify(
+      {
+        scenario: tool.id,
+        mode: option("--input") ? "user assumptions" : "synthetic example",
+        ...calculate(tool, input),
+      },
+      null,
+      2,
+    );
+  }
+  if (args[0] === "tools")
+    return JSON.stringify(
+      tools.map((t) => ({ id: t.id, title: t.title, example: defaults(t) })),
+      null,
+      2,
+    );
+
   if (args[0] === "validate") {
     let list = catalogSchema.parse(JSON.parse(read(args[1])));
     return JSON.stringify({
@@ -53,7 +84,7 @@ try {
   console.log(run());
 } catch {
   console.error(
-    "Check the wallet schema, USD CSV, dates, account or case. Commands: demo | audit --wallet FILE [--csv FILE] | validate FILE | report --wallet FILE --case N",
+    "Check the wallet schema, USD CSV, dates, account or case. Commands: tools | scenario rebook [--input FILE] | demo | audit --wallet FILE [--csv FILE] | validate FILE | report --wallet FILE --case N",
   );
   process.exitCode = 2;
 }

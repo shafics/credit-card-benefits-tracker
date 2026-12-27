@@ -1,6 +1,6 @@
 ---
 name: credit-card-benefits-tracker
-description: Audit US household card credits, shared allowances, refunds and posting delays. Use for missing statement credits, perk expiration, certificate redemption, realistic net savings or annual fee review using a local wallet and authorized CSV exports.
+description: Audit US household card credits, shared allowances, refunds and posting delays. Use for missing statement credits, perk expiration, certificate redemption, realistic net savings annual fee review, hotel rebooking, offer minimums, deferred interest or retention comparisons using a local wallet and authorized CSV exports.
 ---
 
 # Credit Card Benefits Tracker
@@ -16,6 +16,12 @@ Use paths relative to this installed skill. The release contains scripts/cards.c
 - For a real case, use only user-approved local paths for the wallet JSON and optional CSV. Pass the correct --account ID for a multi-account wallet. Prefer local execution by the user if files are sensitive. Reject invented dates and mappings. If the user has an encrypted .cards backup, direct them to restore it in the app. Do not request a passphrase.
 - Without local execution, open https://depthfirst.dev/skills/cards or use the offline release. Work from a deliberately shared redacted summary only. Never imply automatic access to accounts.
 - For a specific case, `node scripts/cards.cjs report --wallet scripts/examples/household.json --csv scripts/examples/activity.csv --case 3` writes printable HTML to stdout. Save only at a requested location. Draft for review only.
+
+## Explore a decision
+
+Run `node scripts/cards.cjs tools` for the ten supported tools and their example inputs. `node scripts/cards.cjs scenario rebook` is a fictional example. For real figures use `node scripts/cards.cjs scenario rebook --input FILE` with a complete local JSON object containing string fields. Replace rebook with the chosen tool ID. Scenario money is in USD dollars. Ledger JSON uses integer cents. Never fill missing personal terms from the fixture. Use Unknown where supported or ask for the missing assumption. Keep personal files out of the project directory.
+
+For a change to a booking, first check comparability, then show original cost less posted credit and replacement cost after cancellation fees, retained or reversed credits and any new credit. Show uncertainty when terms are unknown. For a return, separate the refund from any lost credit or bonus and the value of the merchandise. For a promotional balance, distinguish deferred interest from a true zero rate and label the modeled amount an illustration. Verify actual payment allocation with the issuer. Never state that a case, recovery, issuer request, calendar entry or account change has occurred because a scenario was calculated.
 
 ## Respond
 

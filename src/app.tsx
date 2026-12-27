@@ -46,7 +46,7 @@ import {
   type Rule,
   type Account,
 } from "./engine";
-import { demo, html, summary, ics } from "./io";
+import { encode, demo, html, summary, ics } from "./io";
 import {
   CardForm,
   BenefitForm,
@@ -60,14 +60,28 @@ import {
   id,
 } from "./forms";
 import "./style.css";
+import "./guard.css";
+import { Welcome, Casebook, Planner, fromPurchase, type Focus } from "./whatif";
+import { tools } from "./decisions";
+import { FolderOpen, SlidersHorizontal } from "lucide-react";
 const repo = "https://github.com/shafics/credit-card-benefits-tracker";
-const pages = ["Today", "Wallet", "Activity", "Renewal", "Privacy"];
+const pages = [
+  "Today",
+  "Wallet",
+  "Activity",
+  "Renewal",
+  "Privacy",
+  "What if",
+  "Cases",
+];
 const navIcons = [
   Layers3,
   WalletCards,
   History,
   ChartNoAxesCombined,
   ShieldCheck,
+  SlidersHorizontal,
+  FolderOpen,
 ];
 function Logo() {
   return (
@@ -76,140 +90,8 @@ function Logo() {
         <Layers3 size={21} />
       </span>
       depthfirst<span className="dot">.</span>
-      <em>Card Benefits</em>
+      <em>CardGuard</em>
     </span>
-  );
-}
-function Art({ c }: { c: Case }) {
-  return (
-    <div className="art" aria-hidden="true">
-      <div className="card">
-        <div className="between">
-          <strong>ATLAS</strong>
-          <Wifi />
-        </div>
-        <div className="chip" />
-        <div className="last">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2084</div>
-        <b>RESERVE</b>
-      </div>
-      <div className="receipt">
-        <div className="between">
-          <ReceiptText />
-          <b>DINNER FOR TWO</b>
-        </div>
-        <div className="between">
-          <span>Meal</span>
-          <b>{usd(c.net + c.paid)}</b>
-        </div>
-        <div className="between">
-          <span>Credit posted</span>
-          <b>−{usd(c.net)}</b>
-        </div>
-        <div className="between dashed">
-          <span>Paid</span>
-          <b>{usd(c.paid)}</b>
-        </div>
-        <div className="between">
-          <span>Original plan</span>
-          <b>{usd(c.baseline!)}</b>
-        </div>
-        <div className="result">
-          <span>Actual savings</span>
-          <strong>{usd(c.saved!)}</strong>
-        </div>
-      </div>
-      <span className="seal">
-        <Check size={28} strokeWidth={3} />
-      </span>
-    </div>
-  );
-}
-function Hero({
-  start,
-  show,
-  upload,
-}: {
-  start: () => void;
-  show: () => void;
-  upload: () => void;
-}) {
-  const c = audit(demo()).list.find((x) => x.r.id === "dining")!;
-  return (
-    <>
-      <section className="hero">
-        <div>
-          <div className="eyebrow">
-            <i /> CREDIT CARD BENEFITS TRACKER
-          </div>
-          <h1>
-            Did the credit
-            <br />
-            <em>actually post?</em>
-          </h1>
-          <p>
-            Check your statement credits, catch reversals and see what you saved
-            after extra spending and annual fees.
-          </p>
-          <div className="line">
-            <button className="primary big" onClick={start}>
-              Check my cards <ArrowRight />
-            </button>
-            <button className="big" onClick={show}>
-              Try the example
-            </button>
-          </div>
-          <button className="link" onClick={upload}>
-            <FileUp />
-            Import a statement
-          </button>
-        </div>
-        <div>
-          <Art c={c} />
-          <button className="link caption" onClick={show}>
-            A {usd(c.net)} credit saved this household {usd(c.saved!)}. See why{" "}
-            <ChevronRight />
-          </button>
-        </div>
-      </section>
-      <div className="proof">
-        {[
-          [LockKeyhole, "No bank login"],
-          [ShieldCheck, "Processed on this device"],
-          [WalletCards, products.length + " US cards + custom"],
-          [BookOpen, rules.length + " sourced benefits"],
-        ].map(([I, s]: any) => (
-          <span key={s}>
-            <I />
-            {s}
-          </span>
-        ))}
-      </div>
-      <div className="tiles">
-        {[
-          [
-            FileCheck2,
-            "Find missing credits",
-            "Separate a posted reimbursement from a purchase that still needs checking.",
-          ],
-          [
-            Layers3,
-            "Share one allowance",
-            "Track two cardholders against the same cap without counting it twice.",
-          ],
-          [
-            ChartNoAxesCombined,
-            "Review your fee",
-            "Compare keeping your card with your next best option.",
-          ],
-        ].map(([Icon, title, s]: any) => (
-          <section key={title}>
-            <Icon />
-            <h3>{title}</h3>
-            <p>{s}</p>
-          </section>
-        ))}
-      </div>
-    </>
   );
 }
 function Modal({
@@ -441,11 +323,65 @@ function AccountValue({ a, w }: { a: Account; w: Wallet }) {
     </p>
   );
 }
+function MessageEditor({
+  c,
+  onCopy,
+}: {
+  c: Case;
+  onCopy: (s: string) => void;
+}) {
+  const [v, V] = useState(packet(c));
+  return (
+    <>
+      <label>
+        Review before sharing
+        <textarea rows={12} value={v} onChange={(e) => V(e.target.value)} />
+      </label>
+      <div className="line">
+        <button
+          onClick={() =>
+            save(
+              '<!doctype html><meta charset="utf-8"><title>Credit review</title><pre style="white-space:pre-wrap;font:15px system-ui">' +
+                encode(v) +
+                "</pre>",
+              "follow-up.html",
+            )
+          }
+        >
+          Download packet
+        </button>
+        <button
+          onClick={() =>
+            navigator.clipboard
+              .writeText(v)
+              .then(() => onCopy("Copied"))
+              .catch(() => onCopy("Select the text above to copy."))
+          }
+        >
+          Copy text
+        </button>
+      </div>
+    </>
+  );
+}
 function App() {
   const [w, W] = useState<Wallet>(() =>
       location.hash === "#demo" ? demo() : blank(),
     ),
-    [page, P] = useState(0),
+    [focus, focusOn] = useState<Focus>(() => ({
+      key: location.hash.slice(1) || "all",
+    })),
+    [turn, move] = useState(0),
+    [page, P] = useState(() =>
+      location.hash === "#renewal"
+        ? 3
+        : location.hash === "#cases"
+          ? 6
+          : tools.some((t) => t.id === location.hash.slice(1)) ||
+              location.hash === "#directory"
+            ? 5
+            : 0,
+    ),
     [modal, M] = useState<D>(),
     [message, msg] = useState(""),
     [undo, U] = useState<Wallet[]>([]),
@@ -466,9 +402,16 @@ function App() {
     close();
     window.scrollTo(0, 0);
   };
+  function launch(f: Focus) {
+    focusOn(f);
+    move((n) => n + 1);
+    go(5);
+  }
   function replace(n: Wallet) {
     W(n);
-    go(0);
+    focusOn({ key: "all" });
+    move((v) => v + 1);
+    go(n.scenarios?.length ? 6 : 0);
     U([]);
     F("All");
     S(20);
@@ -491,7 +434,7 @@ function App() {
       go(2);
       dialog("Import statement");
     } else {
-      if (!w.accounts.length) go(1);
+      if (n.accounts.length && !w.accounts.length) go(1);
       else close();
       msg(text);
     }
@@ -606,20 +549,21 @@ function App() {
       <header>
         <div className="wrap">
           <button
-            aria-label="depthfirst. Card Benefits home"
+            aria-label="depthfirst. CardGuard home"
             className="bare"
             onClick={() => go(0)}
           >
             <Logo />
           </button>
           <nav aria-label="Workspace">
-            {pages.map((s, i) => {
+            {[0, 1, 2, 5, 6, 3, 4].map((i) => {
+              const s = pages[i];
               let Icon = navIcons[i];
               return (
                 <button
                   key={s}
                   aria-current={i === page ? "page" : undefined}
-                  onClick={() => go(i)}
+                  onClick={() => (i === 5 ? launch({ key: "all" }) : go(i))}
                 >
                   <Icon />
                   {s}
@@ -633,7 +577,9 @@ function App() {
         </div>
       </header>
       <main className="wrap">
-        {w.accounts.length > 0 && (
+        {(w.accounts.length > 0 ||
+          !!w.scenarios?.length ||
+          undo.length > 0) && (
           <div className="between strip">
             <div className="line">
               <b>{w.demo ? "Example data" : "Private session"}</b>
@@ -673,9 +619,15 @@ function App() {
         )}
         {!modal && notice}
         {home ? (
-          <Hero
+          <Welcome
+            launch={launch}
+            restore={() => dialog("Backup and restore")}
             start={() => add()}
-            show={() => replace(demo())}
+            show={() =>
+              w.scenarios?.length
+                ? window.open(location.pathname + "#demo", "_blank", "noopener")
+                : replace(demo())
+            }
             upload={upload}
           />
         ) : (
@@ -705,6 +657,24 @@ function App() {
             </div>
             {page === 0 && (
               <>
+                {w.scenarios
+                  ?.filter(
+                    (x) => x.state !== "Resolved" && x.due && x.due <= w.asOf,
+                  )
+                  .slice(0, 1)
+                  .map((x) => (
+                    <button
+                      key={x.id}
+                      className="row promptrow"
+                      onClick={() => go(6)}
+                    >
+                      Review · {x.title}
+                      <span>
+                        {x.due} · {w.zone}
+                      </span>
+                      <ChevronRight />
+                    </button>
+                  ))}
                 <section className="metrics">
                   {[
                     ["Net credits", t.net],
@@ -888,7 +858,21 @@ function App() {
                               : "Confirm enrollment if required"}{" "}
                             ·{" "}
                             {w1 ? "Period ends " + w1.end : "Check reset date"}
-                            {r.days ? " · " + r.days + " days to post" : ""}
+                            {r.threshold
+                              ? " · Minimum " +
+                                usd(r.threshold) +
+                                (r.thresholdMode === "single"
+                                  ? " on one charge"
+                                  : " combined per group")
+                              : ""}
+                            {r.days
+                              ? " · " +
+                                r.days +
+                                " days from " +
+                                (r.lagAnchor === "expiry"
+                                  ? r.until || "unknown expiry"
+                                  : "last purchase")
+                              : ""}
                           </p>
                           {!!max && (
                             <p>
@@ -1019,6 +1003,50 @@ function App() {
                   {list.slice(0, shown).map(summaryLine)}
                 </section>
               </>
+            )}
+            {page === 5 && (
+              <Planner
+                focus={focus}
+                key={turn}
+                w={w}
+                launch={launch}
+                saveCase={(item) => {
+                  if (
+                    (w.scenarios?.length || 0) >= 100 &&
+                    !w.scenarios?.some((s) => s.id === item.id)
+                  ) {
+                    msg("Remove an older case before adding more.");
+                    return;
+                  }
+                  const next = {
+                    ...w,
+                    scenarios: [
+                      item,
+                      ...(w.scenarios || []).filter((s) => s.id !== item.id),
+                    ],
+                  };
+                  if (!schema.safeParse(next).success) {
+                    msg("Please check your inputs and use a short nickname.");
+                    return;
+                  }
+                  go(6);
+                  commit(
+                    next,
+                    "Case saved locally. Save a backup before closing.",
+                  );
+                }}
+              />
+            )}
+            {page === 6 && (
+              <Casebook
+                w={w}
+                launch={launch}
+                list={list}
+                open={open}
+                update={(items) =>
+                  commit({ ...w, scenarios: items }, "Casebook updated")
+                }
+              />
             )}
             {page === 3 && <Compare total={t.after} />}
             {page === 4 && (
@@ -1219,6 +1247,16 @@ function App() {
                 Expected {usd(mc.expected)} · Linked {usd(mc.net)} · Savings{" "}
                 {mc.saved === undefined ? "unknown" : usd(mc.saved)}.
               </p>
+              {mc.events.some((e) => e.type === "purchase") && (
+                <div className="line">
+                  <button onClick={() => launch(fromPurchase(mc, "refund"))}>
+                    Simulate return
+                  </button>
+                  <button onClick={() => launch(fromPurchase(mc, "rebook"))}>
+                    Compare rebooking
+                  </button>
+                </div>
+              )}
               {mc.due && (
                 <p>
                   Check after {mc.due}. Resolve unclassified entries before
@@ -1261,22 +1299,7 @@ function App() {
               </div>
               <details open={mc.check > 0}>
                 <summary>Follow-up packet</summary>
-                <pre>{packet(mc)}</pre>
-                <div className="line">
-                  <button onClick={() => save(html(mc), "follow-up.html")}>
-                    Download packet
-                  </button>
-                  <button
-                    onClick={() =>
-                      navigator.clipboard
-                        .writeText(packet(mc))
-                        .then(() => msg("Copied"))
-                        .catch(() => msg("Select the text above to copy."))
-                    }
-                  >
-                    Copy text
-                  </button>
-                </div>
+                <MessageEditor c={mc} onCopy={msg} />
               </details>
             </>
           )}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import catalog from "../catalog.json" with { type: "json" };
-export const version = "1.0.0";
+export const version = "1.1.0";
 export const day = z.iso.date();
 export const money = z.int().min(0).max(9999999999);
 const name = z
@@ -44,6 +44,9 @@ export const rule = z
     product: name,
     title: name,
     cap: money,
+    threshold: money.optional(),
+    thresholdMode: z.enum(["single", "combined"]).optional(),
+    lagAnchor: z.enum(["purchase", "expiry"]).optional(),
     per: money.optional(),
     dec: money.optional(),
     period: z.enum(periods),
@@ -111,6 +114,33 @@ const account = z
     rules: catalogSchema,
   })
   .strict();
+export const scenario = z
+  .object({
+    id: key,
+    tool: z.enum([
+      "rebook",
+      "refund",
+      "missing",
+      "folio",
+      "bonus",
+      "close",
+      "household",
+      "interest",
+      "price",
+      "retain",
+    ]),
+    title: name,
+    updated: day,
+    state: z.enum(["Open", "Waiting", "Resolved"]),
+    values: z
+      .record(z.string().regex(/^[a-zA-Z]{1,20}$/), z.string().max(24))
+      .refine((v) => Object.keys(v).length <= 30),
+    due: day.optional(),
+    basis: z.enum(["Example", "Edited", "From wallet"]),
+    link: z.array(key).max(100).optional(),
+  })
+  .strict();
+export type Scenario = z.infer<typeof scenario>;
 export const schema = z
   .object({
     v: z.literal(1),
@@ -129,6 +159,7 @@ export const schema = z
     demo: z.boolean(),
     accounts: z.array(account).max(40),
     events: z.array(entry).max(20000),
+    scenarios: z.array(scenario).max(100).optional(),
     changes: z.array(z.string().max(120)).max(100),
   })
   .strict()
@@ -140,6 +171,8 @@ export const schema = z
           "Check unique IDs, account, holder, benefit and coverage dates.",
       });
     if (
+      new Set(w.scenarios?.map((s) => s.id)).size !==
+        (w.scenarios?.length || 0) ||
       new Set(w.accounts.map((a) => a.id)).size !== w.accounts.length ||
       new Set(w.events.map((e) => e.id)).size !== w.events.length
     )
@@ -366,7 +399,14 @@ export function audit(w: Wallet) {
       (!buy.length && cash) ||
       (!cash && redeem > 0 && redeem > (issue || l)) ||
       es.some((e) => e.type === "credit" && e.date < d);
+    const thresholdMet =
+      !r.threshold ||
+      (r.thresholdMode === "single"
+        ? buy.some((e) => e.amount >= r.threshold!) &&
+          (refund === 0 || (buy.length === 1 && cost - refund >= r.threshold))
+        : cost - refund >= r.threshold);
     const eligible =
+      thresholdMet &&
       buy.length > 0 &&
       buy.every(
         (e) =>
@@ -378,7 +418,10 @@ export function audit(w: Wallet) {
       );
     let budget = left;
     c.parts = buy.map((e) => {
-      let p = Math.min(e.amount, budget, r.per ?? Infinity);
+      let p =
+        r.thresholdMode === "single" && e.amount < (r.threshold || 0)
+          ? 0
+          : Math.min(e.amount, budget, r.per ?? Infinity);
       budget -= p;
       return p;
     });
@@ -437,7 +480,9 @@ export function audit(w: Wallet) {
     }
     c.flag = problem;
     const gap = Math.max(0, c.expected - c.net);
-    if (r.days) c.due = plus(buy.at(-1)?.date || d, r.days);
+    const postingStart =
+      r.lagAnchor === "expiry" ? r.until : buy.at(-1)?.date || d;
+    if (r.days && postingStart) c.due = plus(postingStart, r.days);
     const complete =
       (!unresolved.has(a.id) || unresolved.get(a.id)! < d) &&
       a.from &&

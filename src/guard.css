@@ -1,0 +1,526 @@
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(20px, 6vw, 85px);
+  padding: 56px 1%;
+}
+.intro h1 {
+  font:
+    500 clamp(54px, 5.38vw, 79px)/1.01 Georgia,
+    serif;
+  letter-spacing: -0.059em;
+  margin: 20px 0;
+}
+.intro h1 em {
+  color: #056857;
+}
+.intro p {
+  max-width: 480px;
+  font-size: 18px;
+  line-height: 1.52;
+  margin: 18px 0 28px;
+}
+.intro .line:last-child {
+  margin-top: 10px;
+  color: #5a746a;
+}
+.sample {
+  border: 1px solid #cdded6;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow:
+    0 26px 60px -34px #1a544548,
+    0 6px 20px -16px #2f544044;
+  background: #fff;
+}
+.coast {
+  display: block;
+  width: 100%;
+  height: 125px;
+}
+.scene {
+  position: relative;
+}
+.scene span {
+  position: absolute;
+  left: 21px;
+  top: 17px;
+  color: #fafff8;
+  background: #123f38;
+  border: 1px solid #fffa;
+  border-radius: 30px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.inside {
+  padding: 22px 26px 10px;
+}
+.inside .pair {
+  margin-top: 12px;
+}
+.inside input,
+.inside select {
+  font-weight: 650;
+}
+.cond {
+  font-size: 13px;
+  color: #506666;
+  margin: 3px 0 17px;
+}
+.verdict,
+.demolink,
+.toolselect {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.verdict {
+  background: #fff1df;
+  color: #773b0b;
+  padding: 16px 18px;
+  border-radius: 14px;
+}
+.verdict.positive {
+  color: #07563c;
+  background: var(--mint);
+}
+.verdict span,
+.verdict small {
+  color: inherit;
+  font-size: 14px;
+}
+.verdict span {
+  text-align: right;
+}
+.verdict span b {
+  font-size: 19px;
+}
+.verdict strong {
+  display: block;
+  letter-spacing: -0.035em;
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 700;
+  line-height: 1.17;
+}
+.inside .link {
+  margin-top: 5px;
+}
+.quiet {
+  color: var(--dim);
+}
+.demolink {
+  background: #123d37;
+  color: #f8fff7;
+  padding: 22px 28px;
+  border-radius: 18px;
+}
+.demolink small {
+  color: #c8e3da;
+}
+.demolink b {
+  font-size: 18px;
+  font-weight: 650;
+}
+.demolink button {
+  background: #e1f6cd;
+  color: #14362d;
+  border-color: transparent;
+  flex: none;
+}
+.stamp {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  color: #095744;
+  background: var(--mint);
+  border-radius: 13px;
+  flex: none;
+}
+.stamp svg {
+  width: 22px;
+  height: 22px;
+}
+.demolink .stamp {
+  background: #315953;
+  color: #bcf0be;
+}
+.tasklist {
+  margin: 50px 0 35px;
+}
+.toolgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 24px;
+}
+.toolgrid button {
+  padding: 21px 16px;
+  border-radius: 16px;
+  text-align: left;
+  align-items: start;
+  justify-content: flex-start;
+  gap: 14px;
+  border-color: var(--line);
+}
+.toolgrid small {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.toolgrid b {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.toolgrid button > svg {
+  margin-left: auto;
+  align-self: center;
+}
+.toolgrid button:nth-child(3n + 2) .stamp {
+  background: #feefd9;
+  color: #824910;
+}
+.toolgrid button:nth-child(3n) .stamp {
+  background: #ebeffd;
+  color: #343f72;
+}
+.toolselect {
+  margin-bottom: 15px;
+  align-items: end;
+}
+.toolselect label {
+  width: 410px;
+  margin: 0;
+}
+.toolselect button {
+  min-height: 48px;
+  flex: none;
+}
+.inputs {
+  align-items: end;
+  gap: 4px 14px;
+}
+.inputs label {
+  margin: 5px 0 8px;
+}
+.inputs + small {
+  margin-top: 15px;
+}
+.play h2 {
+  margin-top: 8px;
+}
+.play p {
+  font-size: 15px;
+}
+.play .detail {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.play .detail b {
+  font-size: 16px;
+}
+.resultpanel p {
+  color: #1f4d42;
+  font-weight: 500;
+  background: #edf6ee;
+  padding: 15px;
+  border-radius: 11px;
+}
+.saver {
+  margin-top: 20px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.saver small {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.promptrow {
+  border-radius: 14px;
+  margin-bottom: 16px;
+  background: #fff1df;
+  padding: 14px;
+}
+.promptrow span {
+  margin-left: auto;
+}
+textarea {
+  resize: vertical;
+  font:
+    400 15px/1.45 DM,
+    Arial,
+    sans-serif;
+  border: 1px solid #a6bdb5;
+  border-radius: 10px;
+  color: var(--ink);
+  padding: 13px;
+  background: white;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.play .line {
+  margin-top: 8px;
+}
+.section .eyebrow {
+  margin-bottom: 12px;
+}
+@media (max-width: 1080px) {
+  .welcome {
+    padding: 32px 0;
+    gap: 27px;
+  }
+  .intro h1 {
+    font-size: clamp(44px, 5.9vw, 62px);
+  }
+  .intro .line {
+    gap: 7px;
+  }
+  .intro .big {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .toolgrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  nav button {
+    padding: 8px;
+  }
+  .inside {
+    padding: 16px 18px 9px;
+  }
+}
+@media (max-width: 890px) {
+  nav {
+    order: 4;
+    margin: 0 auto 9px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .logo em {
+    display: inline;
+  }
+  header .wrap {
+    padding-top: 7px;
+    gap: 4px;
+  }
+  .welcome {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 18px;
+  }
+  .inside .pair {
+    gap: 10px;
+  }
+  .inside .between {
+    font-size: 14px;
+  }
+  .intro p {
+    font-size: 16px;
+  }
+  .inside label {
+    font-size: 13px;
+    align-content: end;
+  }
+  .coast {
+    height: 100px;
+  }
+  .intro .big {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .intro .big svg {
+    display: none;
+  }
+  .inputs {
+    gap: 8px;
+  }
+}
+@media (max-width: 740px) {
+  .wrap {
+    width: 92%;
+  }
+  .welcome {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    padding: 22px 0;
+  }
+  .intro h1 {
+    margin: 11px 0;
+    font-size: clamp(35px, 8.6vw, 54px);
+    max-width: 530px;
+    line-height: 1.04;
+  }
+  .intro h1 br {
+    display: none;
+  }
+  .intro p {
+    margin: 12px 0 15px;
+    font-size: 15px;
+  }
+  .intro .big {
+    min-height: 43px;
+    font-size: 14px;
+    padding: 9px 13px;
+  }
+  .intro .line:last-child {
+    margin: 0;
+  }
+  .intro .link {
+    font-size: 13px;
+  }
+  .sample {
+    border-radius: 17px;
+  }
+  .scene span {
+    top: 11px;
+    left: 13px;
+    font-size: 11px;
+  }
+  .inside {
+    padding: 15px 16px 3px;
+  }
+  .inside .pair {
+    margin: 1px 0;
+  }
+  .cond {
+    font-size: 12px;
+    margin-bottom: 9px;
+  }
+  .verdict {
+    padding: 12px;
+  }
+  .coast {
+    height: 92px;
+  }
+  .demolink {
+    align-items: flex-start;
+    padding: 18px;
+    flex-direction: column;
+  }
+  .demolink .stamp {
+    display: none;
+  }
+  .demolink b {
+    font-size: 17px;
+  }
+  .tasklist {
+    margin-top: 30px;
+  }
+  .toolgrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .toolgrid button {
+    padding: 15px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  nav button {
+    font-size: clamp(10px, 2.62vw, 13px);
+    letter-spacing: -0.02em;
+    padding: 7px 0;
+    white-space: nowrap;
+  }
+  nav svg {
+    width: 17px;
+    height: 17px;
+  }
+  .toolselect {
+    gap: 8px;
+  }
+  .toolselect button {
+    padding: 8px;
+  }
+  .play .pair {
+    grid-template-columns: 1fr;
+  }
+  .play label {
+    margin-block: 4px;
+  }
+  .inside .link {
+    font-size: 13px;
+  }
+  .strip .line {
+    gap: 8px;
+  }
+}
+@media (max-width: 375px) {
+  .logo em {
+    display: none;
+  }
+  .inside .pair {
+    grid-template-columns: 1fr;
+  }
+  .inside .between,
+  .inside label {
+    margin: 4px 0;
+  }
+  .coast {
+    height: 73px;
+  }
+  .intro .big {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .toolselect button svg {
+    display: none;
+  }
+  .saver .pair {
+    grid-template-columns: 1fr;
+  }
+  .stamp {
+    width: 33px;
+    height: 33px;
+  }
+  .toolgrid button {
+    gap: 9px;
+  }
+  nav {
+    grid-template-columns: repeat(4, 1fr);
+    margin: 2px 0 5px;
+  }
+  nav button {
+    flex-direction: row;
+    font-size: 12px;
+    padding: 3px 0;
+    min-height: 35px;
+  }
+  nav button svg {
+    display: none;
+  }
+}
+
+.jump {
+  display: none;
+}
+.outcomes {
+  scroll-margin-top: 142px;
+}
+@media (max-width: 850px) {
+  .jump {
+    display: flex;
+    margin: 14px 0;
+    background: #e2f5ed;
+    color: #104238;
+  }
+  .play {
+    grid-template-columns: 1fr;
+  }
+  .play .panel {
+    min-width: 0;
+  }
+  .play .panel input,
+  .play .panel select,
+  .toolselect label,
+  .toolselect select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

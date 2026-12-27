@@ -123,6 +123,13 @@ test("personal setup, certificate, calendar, custom benefit, backup and restore"
   await click(p, "+ Custom benefit");
   await fill(p, "Benefit name", "Local shop");
   await fill(p, "Maximum monetary value ($)", "10");
+  await fill(p, "Minimum qualifying spend ($)", "60");
+  await p.getByLabel("Spend requirement").selectOption("single");
+  await p
+    .getByLabel("Start counting the posting window from")
+    .selectOption("expiry");
+  await fill(p, "Issuer posting window in calendar days", "20");
+  await fill(p, "Last usable date", "2027-02-01");
   await click(p, "Save");
   await expect(p.getByText(/Local shop · month/)).toBeVisible();
   await click(p, "Save backup");
@@ -146,6 +153,10 @@ test("personal setup, certificate, calendar, custom benefit, backup and restore"
   await click(p, "Replace and restore");
   await click(p, "Wallet");
   await expect(p.getByText(/Local shop · month/)).toBeVisible();
+  await p.locator("summary").filter({ hasText: "Local shop" }).click();
+  await expect(p.getByText(/Minimum .60 on one charge/)).toContainText(
+    "20 days from 2027-02-01",
+  );
   await click(p, "Renewal");
   const inputs = p.locator("main input");
   for (let i = 0; i < 6; i++)
@@ -155,7 +166,7 @@ test("personal setup, certificate, calendar, custom benefit, backup and restore"
 test("keyboard, layout and accessibility", async ({ page: p }) => {
   await p.goto(url);
   await p.keyboard.press("Tab");
-  await expect(btn(p, "depthfirst. Card Benefits home")).toBeFocused();
+  await expect(btn(p, "depthfirst. CardGuard home")).toBeFocused();
   for (const name of [
     "Home",
     "Try the example",

@@ -1,12 +1,35 @@
-# Credit Card Benefits Tracker
+# CardGuard · Credit Card Benefits Tracker
 
-**A $100 credit saved this household $12.** Dinner cost $128, the issuer credited $100, and the couple would otherwise have spent $40. Their out-of-pocket cost was $28.
+**Could an $80 price drop cost you $220?** A fictional $600 prepaid stay received a $300 credit. The same room is now $520. If canceling reverses the old credit and the replacement earns nothing, you'd pay $520 instead of $300. If a fresh $300 credit applies, you'd pay $220 and save $80.
 
-[Open the tracker](https://depthfirst.dev/skills/cards) · [Change the example](https://depthfirst.dev/skills/cards#demo) · [Offline app, CLI and agent skill](https://github.com/shafics/credit-card-benefits-tracker/releases/tag/v1.0.0)
+[Try the calculator](https://depthfirst.dev/skills/cards) · [Explore a household](https://depthfirst.dev/skills/cards#demo) · [Download the offline app, CLI and agent skill](https://github.com/shafics/credit-card-benefits-tracker/releases/tag/v1.1.0)
 
-![Card Benefits showing a $128 dinner, $100 credit and $12 in savings](docs/preview.png)
+![CardGuard with an editable hotel price and credit comparison](docs/preview.png)
 
-## Try it in a minute
+## Pick a decision
+
+Change **New $300 credit** from **Ineligible** to **Qualifies** in the live example. Choose **Check all assumptions** to include cancellation fees or compare uncertain outcomes. Choose **Start blank** to enter your own figures.
+
+| Question | What to check |
+| --- | --- |
+| [Should I rebook?](https://depthfirst.dev/skills/cards#rebook) | Compare full prices, fees and the fate of each credit. |
+| [What if I return this?](https://depthfirst.dev/skills/cards#refund) | See whether you cross a minimum and how much is at risk after return fees. |
+| [Where is my credit?](https://depthfirst.dev/skills/cards#missing) | Test split purchases, partial credits, statement coverage and posting dates. |
+| [Did the hotel apply everything?](https://depthfirst.dev/skills/cards#folio) | Distinguish an unused allowance from an omitted credit. Check breakfast separately. |
+| [Did I meet the bonus target?](https://depthfirst.dev/skills/cards#bonus) | Deduct excluded fees and refunds. See pending and planned purchases separately. |
+| [What could I lose by closing?](https://depthfirst.dev/skills/cards#close) | Compare possible fee refunds, lost benefits, points and a downgrade. |
+| [Who should use our shared offer?](https://depthfirst.dev/skills/cards#household) | Compare two planned purchases with a shared offer and a second, restricted one. |
+| [What if I leave $1 unpaid?](https://depthfirst.dev/skills/cards#interest) | Model one payment under deferred interest or a true 0% promotion. |
+| [Can I ask for a price adjustment?](https://depthfirst.dev/skills/cards#price) | Check prior refunds, matching terms and the filing window. |
+| [Is a retention offer worth it?](https://depthfirst.dev/skills/cards#retain) | Subtract forgone rewards and test the spending target against existing plans. |
+| [Does this partner appear in the terms?](https://depthfirst.dev/skills/cards#directory) | Search 35 selected rules across eight US products. Prior results cannot verify a new purchase. |
+
+**Cases** stores up to 100 comparisons in the current tab. Review open statement items alongside simulations. An Activity group can supply actual purchase and credit amounts. Its saved scenario is a snapshot with a link to the current group. Edited assumptions never change your ledger. Export a calendar reminder or review a draft before sharing it yourself. **Save backup** before closing or reloading. The new app reads v1.0 backups.
+
+## Try the statement audit
+
+**A $100 credit saved this household $12.** Dinner cost $128. The couple paid $28 after the credit and otherwise would have spent $40.
+
 
 1. Choose **Try the example** and move the dinner slider to $20. The dinner became $8 more expensive than the alternative. Undo the change.
 2. Select **Streaming**. Of the expected $25 only $15 posted. The fictional issuer's 14 days have passed. Review the timeline and download a draft. Record the remaining $10 to see the follow-up disappear.
@@ -19,7 +42,7 @@ The fixture has $315 gross credits, a $200 reversal and $88 in extra spending. T
 - **Check my cards** adds a US account. Use a nickname and comma-separated holder aliases for people who share an allowance. Use different nicknames for separate accounts. Add a custom card if yours is absent. Current catalog covers 35 selected benefits for eight cards. Review [the source register](catalog.json) or open Issuer sources in the app. Verify effective dates and enrollment with your issuer.
 - **Wallet** lets you confirm dates, annual reset, posting window and activation or add custom rules. Record only continuous coverage you have checked. Verify that rules still apply before every purchase. Newer catalog terms do not replace rules embedded in your encrypted backup. Historical changes can be tracked with distinct, dated custom rules.
 - **Activity** records purchases, statement credits, merchant refunds, clawbacks, fees and certificates. Reuse a short group label such as Dinner for related entries on one benefit. Give a new label to the next meal. Specify the planned alternative once per group. A blank means unknown, zero means you would skip it. Split a row to allocate part to another group. Use an ignored entry for unrelated spend. Never record the same transaction both manually and through an import.
-- **Today** separates amounts to check from retained credits. A posting window runs from the last applicable purchase date entered. Review unknown windows manually. A statement associated with unclassified rows can hold a follow-up for review. Use **Renewal** for a like-for-like forward estimate. [Methods and limitations](docs/methods.md)
+- **Today** separates amounts to check from retained credits. A posting window runs from the last applicable purchase date entered or a custom offer’s expiry. Review unknown windows manually. A statement associated with unclassified rows can hold a follow-up for review. Use **Renewal** for a like-for-like forward estimate. [Methods and limitations](docs/methods.md)
 - **Privacy** saves or restores encrypted backups. Save before refreshing. Downloads, shared computers and browser extensions carry risks. [Read privacy notes](PRIVACY.md)
 
 ## Local and offline use
@@ -58,7 +81,13 @@ node dist/cli/cards.cjs demo --as-of 2026-12-26 --json
 node dist/cli/cards.cjs audit --wallet examples/household.json --csv examples/activity.csv --json
 node dist/cli/cards.cjs report --wallet examples/household.json --csv examples/activity.csv --case 3 > follow-up.html
 node dist/cli/cards.cjs validate catalog.json
+node dist/cli/cards.cjs tools
+node dist/cli/cards.cjs scenario rebook
+node dist/cli/cards.cjs tools | node -e 'let t=JSON.parse(require("fs").readFileSync(0,"utf8"))[0]; console.log(JSON.stringify({...t.example,eligible:"Qualifies"}))' > replacement.json
+node dist/cli/cards.cjs scenario rebook --input replacement.json
 ```
+
+Scenario input is a single complete JSON object. Use the exact strings shown by the tools command. Monetary fields in scenarios are in dollars, while ledger JSON stores integer cents.
 
 Read the [CSV guide](docs/import.md) before using your own export. Source checkouts use `dist/cli/cards.cjs` and release ZIPs use `cards.cjs`. The CLI reads plain local JSON, not the encrypted browser backup.
 
